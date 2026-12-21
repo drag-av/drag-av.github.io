@@ -206,12 +206,13 @@
    <div><div class="eyebrow">Dataset pipeline</div>
     <h2>Building DragAV-500K.</h2>
    </div>
-   <a href="media/dataset-pipeline.pdf" target="_blank" rel="noopener">Open figure PDF ↗</a>
+   <div><a href="https://huggingface.co/datasets/guangzhaoli/DragAV-500K">Download dataset ↗</a> · <a href="media/dataset-pipeline.pdf" target="_blank" rel="noopener">Open figure PDF ↗</a></div>
   </div>
   <p class="lead">We keep real clips where a visible action produces the sound. H3 generates new clips from selected frames of rejected videos. We screen the results, then caption and track points in every accepted clip.</p>
   <a class="architecture" href="media/dataset-pipeline.png" target="_blank" rel="noopener" aria-label="Open the full-resolution DragAV-500K dataset pipeline and statistics">
    <img loading="lazy" src="media/dataset-pipeline.png" width="3100" height="1571" alt="DragAV-500K construction pipeline. Real and generated clips pass separate screening stages before captioning and point tracking. The charts compare duration, sound types, motion and sound onsets across the two subsets.">
   </a>
+  <p class="hint">The figure and totals below describe the original collection. The normalized release contains 496,530 training clips and 1,000 benchmark clips.</p>
   <div class="facts">
    <div><strong>200K</strong>Real clips</div><div><strong>300K</strong>Generated clips</div>
    <div><strong>858 h</strong>Total duration</div><div><strong>16,384</strong>Tracks per clip</div>
@@ -233,7 +234,7 @@
  </section>
  <section class="wrap section" id="bench">
   <div class="eyebrow">Evaluation</div>
-  <h2>DragAV-Bench.</h2>
+  <div class="filmHeading"><h2>DragAV-Bench.</h2><a href="https://huggingface.co/datasets/guangzhaoli/DragAV-500K/tree/main/bench">Download Bench ↗</a></div>
   <p class="lead">The benchmark covers 1,000 clips across 200 categories of sound-producing objects. In each clip, one moving object produces an identifiable sound. These examples show how different a brief impact can be from sustained friction.</p>
   <div class="tiles" id="benchClips"></div>
   <p class="hint">Selected DragAV generations from the benchmark. These examples illustrate the tasks and are not an independent evaluation of the released checkpoint.</p>
