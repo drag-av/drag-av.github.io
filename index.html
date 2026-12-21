@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DragAV: Motion-Controllable Joint Audio-Video Generation</title>
+  <meta name="description" content="Explore 12 DragAV examples. Scrub through point trajectories, generated video and stereo sound on a shared timeline.">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="mark.svg">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="motion.js"></script>
+  <script defer src="player.js"></script>
+</head>
+<body id="top">
+<svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
+  <symbol id="sound" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM15.5 8.5q3.5 3.5 0 7M18.5 5.5q6.5 6.5 0 13"/></symbol>
+  <symbol id="mute" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 10l5 5m-5 0 5-5"/></symbol>
+  <symbol id="next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4v16l13-8z"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14M16 5v14"/></symbol>
+  <symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+  <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/></symbol>
+</svg>
+<header>
+ <nav class="wrap">
+  <a class="brand" href="#top"><img src="mark.svg" alt="" width="30" height="30">DragAV</a>
+  <div class="links"><a href="#examples">Examples</a><a href="#method">Method</a><a href="#data">Data</a><a href="#citation">BibTeX</a></div>
+  <button id="listen"><svg><use href="#sound"/></svg><span>Play with sound</span></button>
+ </nav>
+</header>
+<main>
+ <section class="intro">
+  <div class="art" aria-hidden="true">
+   <svg viewBox="0 0 1440 235" preserveAspectRatio="none">
+    <defs>
+     <linearGradient id="fade"><stop stop-color="#4877ff" stop-opacity=".1"/><stop offset=".68" stop-color="#4877ff"/><stop offset="1" stop-color="#4877ff" stop-opacity=".2"/></linearGradient>
+     <path id="bounce" d="M-32 40 Q43 19 107 180 Q188 -51 270 145 Q308 44 367 113 Q403 76 437 94"/>
+    </defs>
+    <g fill="none" stroke="url(#fade)" stroke-width="2">
+     <use href="#bounce" stroke-dasharray="4 6"/>
+     <use href="#bounce" transform="translate(-14 31) scale(1 .88)" opacity=".28"/>
+     <use href="#bounce" transform="translate(-28 65) scale(1 .75)" opacity=".13"/>
+    </g>
+    <g fill="#3565ef" stroke="#fff" stroke-width="3"><circle cx="107" cy="180" r="6"/><circle cx="188" cy="56" r="7"/><circle cx="270" cy="145" r="6"/><circle cx="367" cy="113" r="5"/></g>
+    <g id="waveArt"></g>
+   </svg>
+  </div>
+  <div class="wrap">
+   <h1>Drag<span>AV</span></h1>
+   <h2>Motion-Controllable Joint Audio-Video Generation</h2>
+   <div class="authors">
+    <span>Guangzhao Li<sup>1,2</sup></span> <span>Jiaming Wang<sup>1,2</sup></span>
+    <span>Huayu Zheng<sup>1</sup></span> <span>Qingyan Wei<sup>1</sup></span>
+    <span>Xiufeng Song<sup>1</sup></span> <span>Yunan Ding<sup>3</sup></span>
+    <span>Chaoyang Zhang<sup>2,4</sup></span> <span>Xiaohong Liu<sup>1,2,*</sup></span>
+   </div>
+   <div class="institutions">
+    <span><sup>1</sup> Shanghai Jiao Tong University</span><span><sup>2</sup> Shanghai Innovation Institute</span>
+    <span><sup>3</sup> Hong Kong Polytechnic University</span><span><sup>4</sup> Xi’an Jiaotong University</span>
+   </div>
+   <p class="note">* Corresponding author</p>
+  </div>
+ </section>
+ <section class="wrap" id="examples" aria-label="Interactive examples">
+  <div class="stage">
+   <div class="pair">
+    <div class="view">
+     <img id="frame" src="media/snd_basketball.webp" alt="First frame of a basketball above a court">
+     <canvas id="points" width="1408" height="768" aria-hidden="true"></canvas>
+     <div class="tag"><i></i>Motion input</div>
+    </div>
+    <div class="view">
+     <video id="result" src="media/snd_basketball.mp4" playsinline muted loop preload="auto" poster="media/snd_basketball.webp" aria-label="Generated video with stereo sound"></video>
+     <div class="tag"><i></i>Generated video &amp; audio</div>
+     <button id="full" aria-label="Full screen video"><svg><use href="#expand"/></svg></button>
+    </div>
+   </div>
+   <div class="controls">
+    <button id="toggle" aria-label="Play"><svg><use href="#play"/></svg></button>
+    <button id="volume" aria-label="Enable sound"><svg><use href="#mute"/></svg></button>
+    <div class="timeline"><canvas id="wave"></canvas><input type="range" id="seek" aria-label="Video position" min="0" max="1000" value="0"></div>
+    <output id="time">0.00 / 5.17 s</output>
+   </div>
+  </div>
+  <div class="caption">
+   <div aria-live="polite"><h3 id="scene">Basketball</h3><p id="description">Listen for the shorter gaps between bounces as the ball loses height.</p></div>
+   <div class="arrows"><span id="count">01 / 12</span>
+    <button id="prev" aria-label="Previous example"><svg><use href="#next"/></svg></button>
+    <button id="nextScene" aria-label="Next example"><svg><use href="#next"/></svg></button>
+   </div>
+  </div>
+  <div id="strip" role="group" aria-label="Choose an example"></div>
+  <p class="hint">Drag the waveform to compare the input tracks with the generated motion and sound. The dots show a subset of the controls.</p>
+ </section>
+ <section class="wrap section" id="method">
+  <div class="eyebrow">Method</div>
+  <h2>How motion guides video and sound</h2>
+  <p class="lead">A bounce lasts a fraction of a second. The video needs to show where the ball goes, while the sound needs to land at the moment of contact. DragAV takes a first frame, a text prompt and point trajectories, then generates both streams together without an input soundtrack.</p>
+  <figure>
+   <div class="charthead"><strong>Basketball bounce</strong><span>5.17 seconds</span></div>
+   <div class="plot"><span>Input trajectory</span><svg id="height" viewBox="0 0 800 98" preserveAspectRatio="none" role="img" aria-label="Vertical position of a tracked point on the basketball"></svg></div>
+   <div class="plot"><span>Generated audio</span><svg id="audio" viewBox="0 0 800 84" preserveAspectRatio="none" role="img" aria-label="Amplitude of the generated soundtrack"></svg></div>
+   <figcaption>Vertical position of one tracked point and the generated waveform, plotted on the same timeline.</figcaption>
+  </figure>
+  <div class="columns">
+   <div><h3>Motion memory for video</h3><p>DragAV groups points by where they start and how they move. Memory tokens summarize their paths. During training, a correspondence loss encourages video attention to follow the same points across frames.</p></div>
+   <div><h3>Kinematics for audio</h3><p>Speed, acceleration and changes of direction provide timing cues. DragAV samples them on the 40 Hz audio clock and makes the resulting tokens available only to audio queries in the joint transformer.</p></div>
+  </div>
+ </section>
+ <section class="wrap section" id="data">
+  <div class="eyebrow">Data</div>
+  <h2>Motion and the sounds it makes</h2>
+  <div class="columns">
+   <div><h3>DragAV-500K</h3><p>About half a million clips pair sound and video with captions and dense point trajectories. The collection combines real footage selected for motion-related sounds with clips generated from real first frames.</p></div>
+   <div><h3>DragAV-Bench</h3><p>1,000 clips span 200 categories of sound-producing objects. The benchmark measures how closely the video follows the requested paths and how well sound follows motion, without requiring reference audio for the timing metric.</p></div>
+  </div>
+ </section>
+ <section class="wrap section" id="citation">
+  <div class="citehead"><h2>BibTeX</h2><button id="copyBib"><svg><use href="#copy"/></svg><span>Copy</span></button></div>
+  <pre><code id="bib">@misc{li2026dragav,
+  title  = {{DragAV}: Motion-Controllable Joint Audio-Video Generation},
+  author = {Guangzhao Li and Jiaming Wang and Huayu Zheng and Qingyan Wei and
+            Xiufeng Song and Yunan Ding and Chaoyang Zhang and Xiaohong Liu},
+  year   = {2026}
+}</code></pre>
+ </section>
+</main>
+<footer class="wrap"><a class="brand" href="#top"><img src="mark.svg" width="24" height="24" alt="">DragAV</a><a href="#top">Back to top ↑</a></footer>
+</body>
+</html>
