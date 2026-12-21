@@ -1,0 +1,76 @@
+WEBVTT
+
+00:00:00.375 --> 00:00:03.215
+How does a video model know when a sound should happen?
+
+00:00:03.215 --> 00:00:06.945
+DragAV uses motion to guide both picture and sound.
+
+00:00:07.750 --> 00:00:10.617
+The caption describes a car hood slamming shut.
+
+00:00:10.617 --> 00:00:12.967
+The first frame shows where it starts.
+
+00:00:12.967 --> 00:00:15.387
+The trajectories specify how it moves.
+
+00:00:16.208 --> 00:00:20.624
+Points that start close together and follow similar paths form a group.
+
+00:00:20.624 --> 00:00:24.965
+Motion memory compresses each group into one token per latent frame.
+
+00:00:25.792 --> 00:00:28.267
+A sudden slowdown can signal an impact.
+
+00:00:28.267 --> 00:00:31.768
+We measure speed and acceleration along the same paths,
+
+00:00:31.768 --> 00:00:34.282
+and resample them forty times a second.
+
+00:00:35.083 --> 00:00:38.863
+The encoder turns those measurements into kinematics tokens.
+
+00:00:38.863 --> 00:00:41.730
+In the attention matrix, the gold cell shows
+
+00:00:41.730 --> 00:00:44.299
+how audio tokens read these timing cues.
+
+00:00:45.125 --> 00:00:47.487
+Audio and video both start as noise.
+
+00:00:47.487 --> 00:00:50.240
+A single transformer denoises them together,
+
+00:00:50.240 --> 00:00:53.786
+guided by the text, first frame, and motion tokens.
+
+00:00:54.583 --> 00:00:56.822
+We carry appearance along the paths.
+
+00:00:56.822 --> 00:01:00.317
+During training, a correspondence loss teaches attention
+
+00:01:00.317 --> 00:01:03.628
+to match each moving point to its starting location.
+
+00:01:04.417 --> 00:01:07.481
+We compare predictions with and without motion control.
+
+00:01:07.481 --> 00:01:09.645
+Their difference guides the audio,
+
+00:01:09.645 --> 00:01:12.629
+while the video keeps its motion-conditioned prediction.
+
+00:01:13.458 --> 00:01:17.372
+Two decoders turn the result into video frames and stereo sound.
+
+00:01:17.372 --> 00:01:20.090
+The very same paths that close the hood
+
+00:01:20.090 --> 00:01:22.780
+also tell the model when to generate the clang.

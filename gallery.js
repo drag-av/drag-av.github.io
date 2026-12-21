@@ -136,7 +136,16 @@ const groups = [];
 const film = $("introVideo");
 const chapters = [...document.querySelectorAll(".chapters button")];
 
+const filmCover = $("playOverview");
+film.controls = false;
+filmCover.hidden = false;
+filmCover.onclick = () => {
+  playFilm(0);
+  film.focus({preventScroll:true});
+};
 function playFilm(time) {
+  film.controls = true;
+  filmCover.hidden = true;
   pauseOthers(film);
   film.currentTime = time;
   film.play().catch(() => film.focus({preventScroll:true}));

@@ -7,11 +7,11 @@
   <meta name="description" content="Explore DragAV with synchronized comparisons, motion transfer and interactive dataset samples. Scrub through point trajectories, generated video and stereo sound on a shared timeline.">
   <meta name="theme-color" content="#ffffff">
   <link rel="icon" href="mark.svg">
-  <link rel="stylesheet" href="style.css?v=5">
+  <link rel="stylesheet" href="style.css?v=6">
   <script defer src="motion.js?v=2"></script>
   <script defer src="player.js?v=4"></script>
   <script defer src="tracks.js"></script>
-  <script defer src="gallery.js?v=5"></script>
+  <script defer src="gallery.js?v=6"></script>
 </head>
 <body id="top">
 <svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
@@ -26,7 +26,7 @@
 <header>
  <nav class="wrap">
   <a class="brand" href="#top"><img src="mark.svg" alt="" width="30" height="30">DragAV</a>
-  <div class="links"><a href="#examples">Examples</a><a href="#compare">Compare</a><a href="#gallery">Gallery</a><a href="#transfer">Transfer</a><a href="#method">Method</a><a href="#data">Dataset</a><a href="#bench">Bench</a><a href="#citation">BibTeX</a></div>
+  <div class="links"><a href="#examples">Examples</a><a href="#film">Video</a><a href="#compare">Compare</a><a href="#gallery">Gallery</a><a href="#transfer">Transfer</a><a href="#method">Method</a><a href="#data">Dataset</a><a href="#bench">Bench</a><a href="#citation">BibTeX</a></div>
   <button id="listen"><svg><use href="#sound"/></svg><span>Play with sound</span></button>
  </nav>
 </header>
@@ -62,7 +62,7 @@
    </div>
    <p class="note">* Corresponding author</p>
    <div class="resources">
-    <button id="watchFilm" aria-controls="film"><svg aria-hidden="true"><use href="#play"/></svg>Watch video <span>1:02</span></button>
+    <button id="watchFilm" aria-controls="film"><svg aria-hidden="true"><use href="#play"/></svg>Method video <span>1:24</span></button>
     <a href="https://github.com/guangzhaoli/DragAV">GitHub ↗</a>
     <a href="https://huggingface.co/guangzhaoli/DragAV">DragAV ckpt ↗</a>
    </div>
@@ -100,23 +100,29 @@
   <p class="hint">Drag the waveform to compare the input tracks with the generated motion and sound. The dots show a subset of the controls.</p>
  </section>
  <section id="overview" class="wrap overview">
-  <div>
-   <div class="eyebrow">Abstract</div>
-   <h2>Can a motion path tell a model when to make a sound?</h2>
-   <p>A prompt can describe a golf swing. A path also specifies when the club reaches the ground. DragAV takes an image, a caption and point trajectories to generate video and stereo sound together.</p>
-   <p>Video tokens receive a compact memory of where points move. Audio tokens receive changes in speed and direction at a finer time resolution.</p>
+  <div class="filmHeading">
+   <div><div class="eyebrow">Method video</div>
+    <h2>How DragAV works</h2>
+   </div>
+   <a href="#method">View architecture ↓</a>
   </div>
   <div class="filmPanel" id="film">
-   <video id="introVideo" controls playsinline preload="none" poster="media/intro.webp" aria-label="DragAV project video" src="media/intro.mp4">
-    <track kind="captions" src="media/intro.vtt" srclang="en" label="English">
-   </video>
+   <div class="filmStage">
+    <video id="introVideo" controls playsinline preload="none" poster="media/method-film.webp" aria-label="Narrated walkthrough of the DragAV architecture" src="media/method-film.mp4">
+     <track kind="captions" src="media/method-film.vtt" srclang="en" label="English">
+    </video>
+    <button id="playOverview" hidden aria-controls="introVideo"><span><svg aria-hidden="true"><use href="#play"/></svg>Play method video</span></button>
+   </div>
    <div class="chapters" aria-label="Video chapters" role="group">
-    <button data-time="0">Overview</button>
-    <button data-time="5.167">Motion</button>
-    <button data-time="25.833">Camera</button>
-    <button data-time="36.167">Transfer</button>
-    <button data-time="46.5">Dataset</button>
-    <button data-time="51.667">Bench</button>
+    <button type="button" data-time="0.000">Overview</button>
+    <button type="button" data-time="7.208">Inputs</button>
+    <button type="button" data-time="15.667">Motion memory</button>
+    <button type="button" data-time="25.250">Kinematics</button>
+    <button type="button" data-time="34.542">Attention</button>
+    <button type="button" data-time="44.583">Joint denoising</button>
+    <button type="button" data-time="54.042">Correspondence</button>
+    <button type="button" data-time="63.875">Audio guidance</button>
+    <button type="button" data-time="72.917">Decoding</button>
    </div>
   </div>
  </section>
@@ -151,18 +157,16 @@
   <p class="listening" id="transferNote" aria-live="polite"></p>
  </section>
  <section class="wrap section" id="method">
-  <div class="eyebrow">Method</div>
-  <h2>How motion guides video and sound</h2>
-  <p class="lead">DragAV encodes trajectories twice. One representation carries visual features along paths. The other preserves rapid changes in motion for the audio stream. Both enter the same diffusion transformer alongside the first frame and text.</p>
-  <div class="flow" role="group" aria-label="DragAV architecture">
-   <div class="inputs"><img src="media/snd_basketball.webp" alt="Input basketball image"><strong>Image + caption</strong><span>“A basketball bounces on a hardwood court.”</span></div>
-   <div class="paths">
-    <div><strong>Motion memory</strong><span>Grouped point paths</span></div>
-    <div><strong>Kinematics</strong><span>Speed and acceleration at 40 Hz</span></div>
+  <div class="filmHeading">
+   <div><div class="eyebrow">Method</div>
+    <h2>Model architecture</h2>
    </div>
-   <div class="joint"><svg viewBox="0 0 80 42" aria-hidden="true"><path d="M3 10H22Q38 10 42 24T61 34H77M3 34H22Q38 34 42 20T61 10H77" fill="none" stroke="#7bf3d4" stroke-width="3"/><path d="M3 10H22Q38 10 42 24T61 34H77" stroke="white" fill="none" stroke-width="3"/></svg><strong>Joint transformer</strong><span>Video and audio denoising</span></div>
-   <div class="outputs"><img src="media/bounce.webp" alt="Generated basketball approaching the floor"><strong>Video + stereo audio</strong><span>Separate decoders, shared timeline</span></div>
+   <a href="media/architecture.pdf" target="_blank" rel="noopener">Open figure PDF ↗</a>
   </div>
+  <p class="lead">One set of point trajectories guides both streams. Motion memory describes where objects move. Kinematics tokens tell the audio stream when that motion changes.</p>
+  <a class="architecture" href="media/architecture.png" target="_blank" rel="noopener" aria-label="Open the full-resolution DragAV architecture diagram">
+   <img loading="lazy" src="media/architecture.png" width="3100" height="1169" alt="DragAV architecture. Text, a first frame, motion memory, kinematics and noisy audio and video tokens enter a shared diffusion transformer. Two decoders produce video and stereo audio.">
+  </a>
   <figure>
    <div class="charthead"><strong>Timing a bounce</strong><span>5.17 seconds</span></div>
    <div class="plot"><span>Input trajectory</span><svg id="height" viewBox="0 0 800 98" preserveAspectRatio="none" role="img" aria-label="Vertical position of a tracked point on the basketball"></svg></div>
