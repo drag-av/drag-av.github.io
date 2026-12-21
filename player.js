@@ -159,10 +159,10 @@ $("full").onclick=()=>{
 video.onfullscreenchange=()=>{video.controls=!!document.fullscreenElement;};
 for(const event of ["play","pause","loadedmetadata","volumechange","seeked"])video.addEventListener(event,sync);
 document.addEventListener("visibilitychange",()=>{if(document.hidden)video.pause();});
-$("copyBib").onclick=async()=>{
-  const label=$("copyBib").querySelector("span");
-  try{await navigator.clipboard.writeText($("bib").textContent);label.textContent="Copied";}
-  catch{window.getSelection().selectAllChildren($("bib"));label.textContent="Selected";}
+for(const button of document.querySelectorAll("[data-copy]")) button.onclick=async()=>{
+  const label=button.querySelector("span"), source=$(button.dataset.copy);
+  try{await navigator.clipboard.writeText(source.textContent);label.textContent="Copied";}
+  catch{window.getSelection().selectAllChildren(source);label.textContent="Selected";}
   setTimeout(()=>label.textContent="Copy",1900);
 };
 sync();

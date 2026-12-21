@@ -251,31 +251,44 @@ function transport(id, videos, audible, draw = () => {}) {
   return group;
 }
 
-const modelButtons = [];
-const comparison = [
-  ["golf","DragAV"],["golf-avcontrol","AVControl"],["golf-h3","H3"],["golf-ltx2","LTX-2"]
-].map(([id,name], i) => {
+// Contacts are the onsets of the input trajectories. The stills show the frame at `still`.
+const compareScenes = [
+  {id:"golf", title:"Golf swing", still:72, contacts:[3, 3.12], heard:[
+    "One sharp strike at the contact", "Clicks throughout the clip", "No swing and no impact", "No swing and no impact"]},
+  {id:"goalie", title:"Hockey save", still:28, contacts:[1, 1.17, 1.38, 1.62], heard:[
+    "One thud as the glove catches", "Silent at the catch", "Extra sounds around the catch", "Glove stays low, constant noise"]}
+];
+const competitors = [["","DragAV"],["-avcontrol","AVControl"],["-h3","H3"],["-ltx2","LTX-2"]];
+let compareScene = compareScenes[0], compareStarted = false;
+const modelButtons = competitors.map(([, name], i) => {
   const button = document.createElement("button");
-  button.innerHTML = '<video playsinline preload="none"></video><span>'+icon("sound")+name+'</span>';
-  button.setAttribute("aria-label","Listen to " + name);
-  button.setAttribute("aria-pressed",i===0);
-  const el = button.querySelector("video");
-  setClip(el,id);
+  button.innerHTML = '<span class="shot"><video playsinline preload="none"></video><canvas width="704" height="384" aria-hidden="true"></canvas></span>'
+    + '<span class="mel"><img alt=""><i class="playhead"></i></span><span class="name">' + icon("sound") + name + '</span><span class="heard"></span>';
+  button.setAttribute("aria-pressed", i === 0);
   button.onclick = () => {
-    modelButtons.forEach(b=>b.setAttribute("aria-pressed",b===button));
+    modelButtons.forEach(b => b.setAttribute("aria-pressed", b === button));
     compare.listen(i);
   };
   $("models").append(button);
-  modelButtons.push(button);
-  return el;
+  return button;
 });
-const compare = transport("compareBar",comparison,0);
+const comparison = modelButtons.map(b => b.querySelector("video"));
+function drawComparison() {
+  const time = comparison[0].currentTime;
+  const frame = compareStarted ? Math.min(123, Math.floor(time * 24)) : compareScene.still;
+  modelButtons.forEach((button, i) => {
+    drawControlPaths(button.querySelector("canvas"), frame, i > 1);
+    const head = button.querySelector(".playhead");
+    head.hidden = !compareStarted;
+    head.style.left = time / lengthSeconds * 100 + "%";
+  });
+}
 
 // The posters are the first frames at or after 1.65 s (frame 40 at 24 fps).
 const posterFrame = 40;
-const pathSwitches = [$("galleryToggle"), $("clipToggle")];
+const pathSwitches = [$("compareToggle"), $("galleryToggle"), $("clipToggle")];
 let pathsOn = true;
-function drawControlPaths(canvas, frame) {
+function drawControlPaths(canvas, frame, dotsOnly = false) {
   const ctx = canvas.getContext("2d");
   const paths = galleryPaths[canvas.dataset.clip];
   ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -290,7 +303,7 @@ function drawControlPaths(canvas, frame) {
     const color = colors[i % colors.length];
     const k = frame * 2;
     // A dashed guide shows the input path, the solid segment follows playback.
-    for (const guide of [true, false]) {
+    for (const guide of dotsOnly ? [] : [true, false]) {
       ctx.beginPath();
       let pen = false;
       const first = guide ? 0 : Math.max(0, k-48);
@@ -345,6 +358,7 @@ function refreshPaths() {
   }
   refreshPreview();
   refreshDialog();
+  drawComparison();
 }
 for (const button of pathSwitches) {
   button.onclick = () => {
@@ -356,6 +370,29 @@ for (const button of pathSwitches) {
     refreshPaths();
   };
 }
+const compare = transport("compareBar", comparison, 0, drawComparison);
+for (const type of ["play", "seeking"]) comparison[0].addEventListener(type, () => { compareStarted = true; });
+choices("compareScenes", compareScenes.map(s => s.title), index => {
+  compare.pause();
+  compareScene = compareScenes[index];
+  compareStarted = false;
+  modelButtons.forEach((button, i) => {
+    const id = compareScene.id + competitors[i][0];
+    comparison[i].poster = asset(id + "-contact.webp");
+    comparison[i].src = asset(id + ".mp4");
+    button.querySelector("canvas").dataset.clip = compareScene.id;
+    button.querySelector(".mel img").src = asset(id + "-mel.webp");
+    button.querySelector(".heard").textContent = compareScene.heard[i];
+    button.querySelectorAll(".contact").forEach(line => line.remove());
+    for (const at of compareScene.contacts) {
+      const line = document.createElement("i");
+      line.className = "contact";
+      line.style.left = at / lengthSeconds * 100 + "%";
+      button.querySelector(".mel").append(line);
+    }
+  });
+  compare.paint();
+});
 new ResizeObserver(refreshPaths).observe($("clips"));
 
 // Only the hovered tile needs a decoder. Touch devices open the full player.

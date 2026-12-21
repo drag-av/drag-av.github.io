@@ -6,13 +6,23 @@
   <title>DragAV: Motion-Controllable Joint Audio-Video Generation</title>
   <meta name="description" content="Explore DragAV with synchronized comparisons, motion transfer and interactive dataset samples. Scrub through point trajectories, generated video and stereo sound on a shared timeline.">
   <meta name="theme-color" content="#080808">
-  <link rel="stylesheet" href="style.css?v=10">
+  <link rel="canonical" href="https://drag-av.github.io/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://drag-av.github.io/">
+  <meta property="og:title" content="DragAV: Motion-Controllable Joint Audio-Video Generation">
+  <meta property="og:description" content="Draw point trajectories on an image. DragAV generates a video that follows them and a stereo soundtrack timed to the motion.">
+  <meta property="og:image" content="https://drag-av.github.io/media/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="style.css?v=11">
   <script defer src="motion.js?v=2"></script>
-  <script defer src="player.js?v=6"></script>
+  <script defer src="player.js?v=7"></script>
   <script defer src="tracks.js"></script>
-  <script defer src="gallery-paths.js"></script>
-  <script defer src="gallery.js?v=10"></script>
-  <script defer src="scene.js"></script>
+  <script defer src="gallery-paths.js?v=2"></script>
+  <script defer src="gallery.js?v=11"></script>
+  <script defer src="scene.js?v=2"></script>
+  <script defer src="results.js"></script>
 </head>
 <body id="top">
 <svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
@@ -28,7 +38,7 @@
  <nav class="wrap">
   <a class="brand" href="#top">DragAV</a>
   <div class="links" id="links">
-   <a href="#examples">Examples</a><a href="#compare">Compare</a><a href="#gallery">Gallery</a><a href="#transfer">Transfer</a><a href="#film">Video</a><a href="#method">Method</a><a href="#data">Dataset</a><a href="#bench">Benchmark</a>
+   <a href="#examples">Examples</a><a href="#compare">Compare</a><a href="#gallery">Gallery</a><a href="#transfer">Transfer</a><a href="#overview">Method</a><a href="#data">Dataset</a><a href="#bench">Benchmark</a><a href="#results">Results</a>
   </div>
   <a class="cite" href="#citation">BibTeX ↗</a>
   <button id="menu" aria-expanded="false" aria-controls="links">Menu</button>
@@ -49,6 +59,7 @@
      <button id="watchFilm" aria-controls="film"><svg aria-hidden="true"><use href="#play"/></svg>Method video <span>1:24</span></button>
      <a href="https://github.com/guangzhaoli/DragAV">GitHub ↗</a>
      <a href="https://huggingface.co/guangzhaoli/DragAV">Model ↗</a>
+     <a href="https://huggingface.co/datasets/guangzhaoli/DragAV-500K">Dataset ↗</a>
     </div>
    </div>
    <div class="switcher" role="group" aria-label="View mode">
@@ -85,6 +96,21 @@
    <p class="note">* Corresponding author</p>
  </section>
  <div class="theater">
+ <section class="wrap section abstract" id="abstract" aria-labelledby="abstractTitle">
+  <div>
+   <h2 class="eyebrow" id="abstractTitle">Abstract</h2>
+   <p class="opening">We present DragAV, a motion-control framework for joint audio-video generation.</p>
+   <p>Existing motion conditions are aligned only with the video tokens, so in a joint model the audio is constrained only indirectly and its sound timing is often inconsistent with the specified motion. DragAV instead provides each modality with motion signals aligned with its own tokens. For the video, motion memory tokens compress the trajectory condition into a small set of tokens, and a trajectory-anchored correspondence loss aligns internal attention with the trajectories. For the audio, kinematics tokens encode the trajectories at the audio frame rate and are visible only to the audio.</p>
+   <p>Since no public data pairs trajectories with motion-induced audio, we construct DragAV-500K, an open dataset of 500K clips with captions and dense point trajectories, built by screening real videos for motion-produced sounds and generating more clips from real frames. We also introduce DragAV-Bench, a benchmark of 1,000 clips across 200 categories of sounding objects, which measures whether the video follows the trajectories and, without reference audio, whether the sounds follow the motion. Extensive experiments show that DragAV generates video and audio consistent with the specified motion and outperforms existing methods.</p>
+  </div>
+  <div class="headline">
+   <div><strong>7.65 px</strong><span>Trajectory error (EPE)</span><p>The next best method, Wan-Move, reaches 17.21 px and generates no audio.</p></div>
+   <div><strong>0.406</strong><span>Audio-motion contact (AMC)</span><p>2.4 times the best baseline, AVControl.</p></div>
+   <div><strong>101 ms</strong><span>Event timing error (ETE)</span><p>The reference audio measures 97 ms.</p></div>
+   <div><strong>78.4%</strong><span>User study wins</span><p>24 participants compared DragAV with each baseline on 50 samples.</p></div>
+   <a href="#results">All results ↓</a>
+  </div>
+ </section>
  <section class="wrap section" id="examples" aria-label="Interactive examples">
   <div class="eyebrow">Motion control</div>
   <div class="heading"><h2>Follow the path. <em>Hear the impact.</em></h2>
@@ -124,11 +150,15 @@
  <section class="tint" id="compare">
   <div class="wrap">
    <div class="eyebrow">Side by side</div>
-   <h2>One swing. <em>Four soundtracks.</em></h2>
-   <p class="lead">Select a model to hear its soundtrack. Watch the club head pass the ground and listen for the strike.</p>
+   <h2>One action. <em>Four soundtracks.</em></h2>
+   <p class="lead">Select a model to hear its soundtrack. The dashed lines mark the contacts set by the input trajectories. The still frames show one of those moments.</p>
+   <div class="galleryTools">
+    <div class="choices" id="compareScenes" role="group" aria-label="Choose a scene"></div>
+    <button id="compareToggle" class="pathToggle" aria-pressed="true">Hide trajectories</button>
+   </div>
    <div id="models" class="models" role="group" aria-label="Select the soundtrack"></div>
    <div class="transport" id="compareBar"></div>
-   <p class="hint">All four methods receive the same first frame and prompt. AVControl and DragAV also receive the same trajectories. LTX-2 and H3 run without trajectory input.</p>
+   <p class="hint">All four methods receive the same first frame and prompt. AVControl and DragAV also receive the trajectories drawn here. LTX-2 and H3 run without them, so their dots only show where each point should be. Each mel spectrogram is scaled to its own peak.</p>
   </div>
  </section>
  <section class="wrap section" id="gallery">
@@ -196,10 +226,28 @@
    <div class="plot"><span>Generated audio</span><svg id="audio" viewBox="0 0 800 84" preserveAspectRatio="none" role="img" aria-label="Amplitude of the generated soundtrack"></svg></div>
    <figcaption>The dips mark the lowest position of a point on the ball. Compare them with the peaks in the generated audio below. Both plots use the same time axis.</figcaption>
   </figure>
-  <div class="columns">
-   <div><h3>Motion memory for video</h3><p>DragAV groups points by where they start and how they move. Memory tokens summarize their paths. During training, a correspondence loss encourages video attention to follow the same points across frames.</p></div>
-   <div><h3>Kinematics for audio</h3><p>Speed, acceleration and changes of direction provide timing cues. DragAV samples them on the 40 Hz audio clock and makes the resulting tokens available only to audio queries in the joint transformer.</p></div>
+  <h3 class="sub">What each part adds</h3>
+  <p class="subtext">Gray bars show DragAV without the part, measured on all 1,000 benchmark clips. For motion memory, they show the dense condition that it replaces.</p>
+  <div class="parts">
+   <div><h3>Motion memory for video</h3><p>DragAV groups points by where they start and how they move. Memory tokens summarize the path of each group, so the model reads at most 82 condition tokens per latent frame instead of 264. A training step drops from 22.8 to 16.1 seconds.</p><div class="effects" data-labels="Dense|Memory" data-effects="EPE|px|lower|8.83|7.65;FVD||lower|74.6|66.2"></div></div>
+   <div><h3>Correspondence loss</h3><p>During training, video attention learns to look back at the first-frame location where each tracked point started. The loss adds no parameters and no inference cost.</p><div class="effects" data-effects="EPE|px|lower|9.71|7.65;FVD||lower|78.9|66.2"></div></div>
+   <div><h3>Kinematics for audio</h3><p>Speed, acceleration and changes of direction provide timing cues. DragAV samples them on the 40 Hz audio clock and makes the resulting tokens available only to audio queries in the joint transformer.</p><div class="effects" data-effects="AMC||higher|0.281|0.406;ETE|ms|lower|142|101"></div></div>
+   <div><h3>Audio guidance</h3><p>At inference, DragAV compares the audio prediction with and without the trajectories and strengthens the difference. The video prediction stays unguided.</p><div class="effects" data-effects="AMC||higher|0.338|0.406;ETE|ms|lower|118.5|101"></div></div>
   </div>
+  <details class="more"><summary>Full ablation table</summary>
+   <div class="tablewrap" tabindex="0" role="region" aria-label="Ablation table">
+   <table>
+    <thead><tr><th scope="col">Variant</th><th scope="col">Tokens</th><th scope="col">Step time (s)</th><th scope="col">EPE ↓</th><th scope="col">AMC ↑</th><th scope="col">ETE ↓</th><th scope="col">FVD ↓</th><th scope="col">FAD ↓</th></tr></thead>
+    <tbody>
+     <tr><th scope="row">Dense condition</th><td>264</td><td>22.8</td><td>8.83</td><td>0.403</td><td><u>102</u></td><td>74.6</td><td><u>0.216</u></td></tr>
+     <tr><th scope="row">Without correspondence loss</th><td>82</td><td>15.9</td><td>9.71</td><td><u>0.404</u></td><td><u>102</u></td><td>78.9</td><td>0.217</td></tr>
+     <tr><th scope="row">Without kinematics tokens</th><td>82</td><td>15.7</td><td><u>7.68</u></td><td>0.281</td><td>142</td><td><u>66.4</u></td><td>0.241</td></tr>
+     <tr><th scope="row">Trained on VGGSound</th><td>82</td><td>16.1</td><td>10.94</td><td>0.071</td><td>263</td><td>118.7</td><td>0.412</td></tr>
+     <tr class="ours"><th scope="row">Full model</th><td>82</td><td>16.1</td><td><b>7.65</b></td><td><b>0.406</b></td><td><b>101</b></td><td><b>66.2</b></td><td><b>0.215</b></td></tr>
+    </tbody>
+   </table></div>
+   <p class="hint">Tokens are the maximum condition tokens per latent frame. Step time is measured on 16 GPUs. All variants use the same number of training steps.</p>
+  </details>
  </section>
  <section class="wrap section" id="data">
   <div class="filmHeading">
@@ -217,6 +265,20 @@
    <div><strong>200K</strong>Real clips</div><div><strong>300K</strong>Generated clips</div>
    <div><strong>858 h</strong>Total duration</div><div><strong>16,384</strong>Tracks per clip</div>
   </div>
+  <h3 class="sub">Compared with existing datasets</h3>
+  <p class="subtext">DragAV-500K pairs synchronized audio with dense point trajectories, and it selects clips whose sound comes from the visible motion. That selection matters. Trained on VGGSound for the same number of steps, our model scores an AMC of 0.071 instead of 0.406.</p>
+  <div class="tablewrap" tabindex="0" role="region" aria-label="Dataset comparison">
+   <table class="datasets">
+    <thead><tr><th scope="col">Dataset</th><th scope="col">Clips</th><th scope="col">Hours</th><th scope="col">Audio</th><th scope="col">Trajectories</th><th scope="col">Motion-sound screening</th><th scope="col">Public</th></tr></thead>
+    <tbody>
+     <tr><th scope="row">VGGSound</th><td>200K</td><td>550</td><td class="yes">Yes</td><td class=no>No</td><td class="no">No</td><td class="yes">Yes</td></tr>
+     <tr><th scope="row">AudioSet</th><td>2.1M</td><td>5.8K</td><td class="yes">Yes</td><td class=no>No</td><td class="no">No</td><td class="yes">Yes</td></tr>
+     <tr><th scope="row">Greatest Hits</th><td>977</td><td>~9.5</td><td class="yes">Yes</td><td class=no>No</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+     <tr><th scope="row">MagicData</th><td>23K</td><td>–</td><td class="no">No</td><td>Mask / box</td><td class="no">No</td><td class="yes">Yes</td></tr>
+     <tr><th scope="row">PAV</th><td>460K</td><td>–</td><td class="yes">Yes</td><td>Point</td><td class="no">No</td><td class="no">No</td></tr>
+     <tr class="ours"><th scope="row">DragAV-500K</th><td>500K</td><td>858</td><td class="yes">Yes</td><td>Dense point</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+    </tbody>
+   </table></div>
   <div class="samples">
    <div class="sampleview">
     <video id="sample" playsinline preload="metadata" aria-label="Dataset preview"></video>
@@ -236,11 +298,85 @@
   <div class="eyebrow">Evaluation</div>
   <div class="filmHeading"><h2>DragAV-Bench.</h2><a href="https://huggingface.co/datasets/guangzhaoli/DragAV-500K/tree/main/bench">Download Bench ↗</a></div>
   <p class="lead">The benchmark covers 1,000 clips across 200 categories of sound-producing objects. In each clip, one moving object produces an identifiable sound. These examples show how different a brief impact can be from sustained friction.</p>
+  <h3 class="sub">From 500K clips to 1,000</h3>
+  <ol class="funnel">
+   <li><strong>500K</strong>All clips in DragAV-500K</li>
+   <li><strong>181K</strong>Clear audio with at least two sound onsets</li>
+   <li><strong>82K</strong>Stable tracks and one clearly moving object</li>
+   <li><strong>22,386</strong>Sound changes when the motion changes</li>
+   <li><strong>8,873</strong>The visible motion produces the sound</li>
+   <li><strong>7,535</strong>No voices, music or noise floor</li>
+   <li><strong>1,000</strong>Best ranked, at most 30 per category</li>
+  </ol>
   <div class="tiles" id="benchClips"></div>
   <p class="hint">Selected DragAV generations from the benchmark. These examples illustrate the tasks and are not an independent evaluation of the released checkpoint.</p>
   <div class="columns metrics">
    <div><div class="eyebrow">Video · EPE ↓</div><h3>Did the object follow its path?</h3><p>The model sees 64 object tracks and up to 256 background anchors. We hold back 1,500 other points, track them in the generated clip and measure the distance from their reference positions. A smaller end-point error means closer motion.</p></div>
    <div><div class="eyebrow">Audio · AMC ↑</div><h3>Did the sound follow the motion?</h3><p>The audio-motion contact score compares abrupt changes in track velocity with changes in the generated audio spectrum. Higher correlation indicates closer timing. This measure uses the motion signal and needs no reference soundtrack.</p></div>
+  </div>
+ </section>
+ <section class="wrap section" id="results">
+  <div class="eyebrow">Results</div>
+  <h2>Results on DragAV-Bench.</h2>
+  <p class="lead">Every method generates all 1,000 clips from the same first frames and captions. Methods that accept trajectories also receive the same input paths. Choose a metric to compare them.</p>
+  <div class="metricpicker" id="metrics"></div>
+  <div class="scoreboard">
+   <div>
+    <div class="scorehead"><h3 id="metricName"></h3><span id="metricDirection"></span></div>
+    <div class="bars" id="bars"></div>
+   </div>
+   <div class="reading">
+    <p id="metricNote" aria-live="polite"></p>
+    <div class="study">
+     <strong>78.4%</strong>
+     <div class="meter" role="img" aria-label="DragAV wins 78.4 percent of comparisons"><i style="width:78.4%"></i></div>
+     <p>of user study comparisons go to DragAV. In each one, a participant sees DragAV next to a baseline and picks the better clip for drag following, audio-motion consistency and overall quality. 24 participants judged 50 samples per baseline.</p>
+    </div>
+   </div>
+  </div>
+  <div class="tablewrap" tabindex="0" role="region" aria-label="Quantitative comparison">
+   <table id="scores">
+    <thead>
+     <tr><td></td><th scope="colgroup">Video-motion</th><th scope="colgroup" colspan="2">Audio-motion</th><th scope="colgroup" colspan="3">Video quality</th><th scope="colgroup" colspan="3">Audio quality</th></tr>
+     <tr><th scope="col">Method</th><th scope="col">EPE ↓</th><th scope="col">AMC ↑</th><th scope="col">ETE ↓</th><th scope="col">FVD ↓</th><th scope="col">PSNR ↑</th><th scope="col">SSIM ↑</th><th scope="col">FAD ↓</th><th scope="col">CU ↑</th><th scope="col">PQ ↑</th></tr>
+    </thead>
+    <tbody>
+     <tr><th scope="row">MOVA<small>Text and image to audio-video</small></th><td>103.51</td><td>0.066</td><td>258</td><td>210.7</td><td>14.11</td><td>0.499</td><td>0.216</td><td>5.77</td><td>6.54</td></tr>
+     <tr><th scope="row">LTX-2<small>Text and image to audio-video</small></th><td>91.16</td><td>0.054</td><td>292</td><td>244.1</td><td>14.71</td><td>0.514</td><td>0.693</td><td><u>6.20</u></td><td><u>6.79</u></td></tr>
+     <tr><th scope="row">H3<small>Text and image to audio-video</small></th><td>81.45</td><td>0.080</td><td>248</td><td><u>106.3</u></td><td>14.87</td><td>0.521</td><td><b>0.129</b></td><td>5.90</td><td>6.76</td></tr>
+     <tr><th scope="row">Wan-Move<small>Motion-controlled video</small></th><td><u>17.21</u></td><td>–</td><td>–</td><td>112.8</td><td><u>18.77</u></td><td><u>0.688</u></td><td>–</td><td>–</td><td>–</td></tr>
+     <tr><th scope="row">ATI<small>Motion-controlled video</small></th><td>33.33</td><td>–</td><td>–</td><td>191.6</td><td>15.04</td><td>0.499</td><td>–</td><td>–</td><td>–</td></tr>
+     <tr><th scope="row">AVControl<small>Motion-controlled audio-video</small></th><td>39.70</td><td><u>0.167</u></td><td><u>204</u></td><td>116.7</td><td>16.53</td><td>0.591</td><td>0.301</td><td>5.93</td><td>6.49</td></tr>
+     <tr class=ours><th scope="row">DragAV<small>Motion-controlled audio-video</small></th><td><b>7.65</b></td><td><b>0.406</b></td><td><b>101</b></td><td><b>66.2</b></td><td><b>20.76</b></td><td><b>0.691</b></td><td><u>0.215</u></td><td><b>6.51</b></td><td><b>7.03</b></td></tr>
+    </tbody>
+   </table></div>
+  <p class="hint">Best results are bold and second-best results are underlined. EPE is in pixels and ETE in milliseconds. A dash means the method generates no audio.</p>
+ </section>
+ <section class="wrap section" id="limits">
+  <div class="eyebrow">Limitations</div>
+  <h2>What DragAV cannot do yet.</h2>
+  <div class="columns three">
+   <div><h3>Longer or larger clips</h3><p>DragAV generates 124 frames, about 5.2 seconds, at 704 × 384. This is the length and resolution used in training.</p></div>
+   <div><h3>Direct control of depth</h3><p>Trajectories are drawn in the image plane. 3D trajectories would be a natural extension.</p></div>
+   <div><h3>Speech</h3><p>DragAV-500K contains sounds produced by visible motion. It excludes speech and other vocal sounds, so DragAV is not designed to generate them.</p></div>
+  </div>
+  <p class="hint">Like other audio-video generators, DragAV could be misused to produce misleading content and should be used responsibly.</p>
+ </section>
+ <section class="wrap section" id="run">
+  <div class="eyebrow">Code</div>
+  <div class="filmHeading"><h2>Run DragAV.</h2><a href="https://github.com/guangzhaoli/DragAV#readme">Read the full guide ↗</a></div>
+  <p class="lead">You need Linux, Python 3.12, uv and an NVIDIA GPU with BF16 support. We recommend at least 80 GB of VRAM.</p>
+  <div class="snippet">
+   <button class="copy" data-copy="commands"><svg><use href="#copy"/></svg><span>Copy</span></button>
+   <pre><code id="commands">git clone https://github.com/guangzhaoli/DragAV.git
+cd DragAV
+git clone https://github.com/aigc-apps/VideoX-Fun.git
+git -C VideoX-Fun checkout 968f0e2192ba4c7a12868bf36d73260d135424ca
+uv sync
+uv run hf download guangzhaoli/DragAV config.json DragAV.safetensors SHA256SUMS --local-dir weights/DragAV
+
+# Place the FL2VA folder of MiniMax-H3 under weights/MiniMax-H3/ first
+bash infer_demo.sh --id snd_basketball</code></pre>
   </div>
  </section>
  <dialog id="screen" aria-labelledby="clipTitle">
@@ -252,7 +388,7 @@
   <div class="prompt"><strong>Visual prompt</strong><p id="visual"></p><strong>Sound prompt</strong><p id="soundPrompt"></p></div>
  </dialog>
  <section class="wrap section" id="citation">
-  <div class="citehead"><h2>BibTeX</h2><button id="copyBib"><svg><use href="#copy"/></svg><span>Copy</span></button></div>
+  <div class="citehead"><h2>BibTeX</h2><button class="copy" data-copy="bib"><svg><use href="#copy"/></svg><span>Copy</span></button></div>
   <pre><code id="bib">@misc{li2026dragav,
   title  = {{DragAV}: Motion-Controllable Joint Audio-Video Generation},
   author = {Guangzhao Li and Jiaming Wang and Huayu Zheng and Qingyan Wei and
@@ -261,6 +397,10 @@
 }</code></pre>
  </section>
 </main>
-<footer class="wrap"><a class="brand" href="#top">DragAV</a><a href="#top">Back to top ↑</a></footer>
+<footer class="wrap">
+ <a class="brand" href="#top">DragAV</a>
+ <p>Built on <a href="https://huggingface.co/MiniMaxAI/MiniMax-H3">MiniMax-H3</a>, <a href="https://github.com/aigc-apps/VideoX-Fun">VideoX-Fun</a> and <a href="https://github.com/huggingface/diffusers">Diffusers</a>.</p>
+ <a href="#top">Back to top ↑</a>
+</footer>
 </body>
 </html>

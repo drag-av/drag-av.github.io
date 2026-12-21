@@ -9,6 +9,18 @@
   document.addEventListener("click", e => { if (e.target !== menu) expand(false); });
   document.addEventListener("keydown", e => { if (e.key === "Escape") expand(false); });
 
+  // Mark the navigation link of the section being read.
+  const anchors = [...document.querySelectorAll("#links a")];
+  const targets = anchors.map(a => document.querySelector(a.hash));
+  function mark() {
+    const line = innerHeight * .4;
+    let active = -1;
+    targets.forEach((el, i) => { if (el.getBoundingClientRect().top <= line) active = i; });
+    anchors.forEach((a, i) => i === active ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"));
+  }
+  addEventListener("scroll", mark, {passive:true});
+  mark();
+
   const takes = [
     ["roll_ship_l","Icebreaker","Drag across the ship to roll the camera"],
     ["multi_balloons_xl","Balloons","Drag to move the balloons past each other"],
