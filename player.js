@@ -15,6 +15,7 @@ const scenes = [
 ];
 const $ = id => document.getElementById(id);
 const video = $("result"), points = $("points").getContext("2d"), wave = $("wave").getContext("2d");
+const playedColor = getComputedStyle(wave.canvas).getPropertyValue("--blue").trim();
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const lengthSeconds = 124 / 24;
 let index = 0;
@@ -86,11 +87,11 @@ function render() {
   for(let j=0;j<n;j++) {
     const from=Math.floor(j*bars.length/n), to=Math.floor((j+1)*bars.length/n);
     const size=Math.max(4,Math.max(...bars.slice(from,to))*h*.009);
-    wave.fillStyle=j/n<fraction ? "#76e6d0" : "#8e9ebd";
+    wave.fillStyle=j/n<fraction ? playedColor : "#8293af";
     wave.fillRect(j*w/n,(h-size)/2,Math.max(2,w/n*.6),size);
   }
-  wave.fillStyle="white";
-  wave.fillRect(fraction*w-1.5,2,3,h-4);
+  wave.fillStyle=playedColor;
+  wave.fillRect(fraction*w-2,2,4,h-4);
   $("seek").value=Math.round(fraction*1000);
   $("seek").setAttribute("aria-valuetext",video.currentTime.toFixed(2)+" seconds");
   $("time").textContent=video.currentTime.toFixed(2)+" / 5.17 s";

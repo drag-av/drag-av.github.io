@@ -30,7 +30,7 @@ h2{font-weight:650;letter-spacing:-.042em;line-height:1.18;font-size:clamp(30px,
 sup{font-size:.69em;vertical-align:super;line-height:0;font-weight:600;margin-left:1px}
 .note,.hint,figcaption{font-size:13px;color:#63718a}
 .note{margin-top:5px;font-size:12px}
-.stage{background:#101728;color:white;border-radius:19px;overflow:hidden;box-shadow:0 12px 32px -13px #14295347}
+.stage{background:white;border-radius:19px;overflow:hidden;box-shadow:0 0 0 1px var(--line),0 8px 24px -10px #21386224}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:2px}
 .view{position:relative;aspect-ratio:11/6;overflow:hidden;background:#131d32}
 .view>img,.view>video,.view>canvas{display:block;width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
@@ -40,15 +40,19 @@ sup{font-size:.69em;vertical-align:super;line-height:0;font-weight:600;margin-le
 .view+.view .tag i{background:#65e4c4}
 #full{pointer-events:auto;inset:auto 13px 13px auto;padding:7px}
 .controls{padding:10px 17px;gap:12px}
-.controls button{height:36px;width:36px;flex-shrink:0;color:white}
-#toggle{border-radius:50%;background:white;color:#101728}
-#volume:hover,#full:hover{color:#80b6ff}
+.controls button{height:36px;width:36px;flex-shrink:0;color:var(--muted)}
+#toggle{border-radius:50%}
+#volume:hover,#compareBar button:hover{color:var(--blue)}
+#toggle,#compareBar button:first-child{background:var(--blue);color:white}
+#toggle:hover,#compareBar button:first-child:hover{background:#183ebd}
+#full:hover{color:#80b6ff}
 .timeline{position:relative;flex:1;min-width:0;height:38px;display:flex;align-items:center}
 .timeline canvas,.timeline input{width:100%;height:100%;position:absolute;inset:0;margin:0}
 .timeline input{opacity:0;cursor:pointer}
-.timeline:focus-within{outline:2px solid #8bb5fb;border-radius:4px}
+.timeline:has(input:focus-visible){outline:2px solid #8bb5fb;border-radius:4px}
 output,.arrows span,pre,.charthead span{font:13px ui-monospace,SFMono-Regular,Consolas,monospace}
 output{color:#ecf0f9;white-space:nowrap}
+.controls output,#compareBar output{color:#42516b}
 .caption{padding:22px 0 16px;gap:14px}
 .caption h3,.caption p{display:inline}
 h3{letter-spacing:-.024em;font-size:21px;line-height:1.28}
@@ -122,24 +126,25 @@ header{position:sticky;top:0;z-index:4;background:#ffffffef;backdrop-filter:blur
 .overview{margin-block:54px;border-top:1px solid var(--line);padding-top:44px}
 .overview p,.sampleinfo p,.listening{color:#40506a;line-height:1.7}
 .overview p+p{margin-top:12px}
-.tint{background:#101a34;color:#fff;padding:56px 0}
-.tint .lead,.tint .hint{color:#c0cce4}
-.tint .eyebrow{color:#7fead6}
+.tint{background:var(--soft);padding:56px 0;border-block:1px solid #e5ebf6}
+.tint .hint{color:var(--muted)}
 .models,.tiles,.triptych,.facts,.flow{display:grid;gap:16px;margin-top:26px}
 .models{grid-template-columns:repeat(4,1fr);gap:12px}
 .models button,.tiles button{display:block;position:relative;border-radius:12px;overflow:hidden;background:#142345;text-align:left;isolation:isolate;color:white}
 .models video,.tiles img,.triptych img,.triptych video,.sampleview video,.flow img{display:block;width:100%;aspect-ratio:11/6;object-fit:cover}
-.models button span{display:flex;gap:8px;align-items:center;justify-content:center;color:#d6e2ff;background:#24314f;padding:9px 0;font-weight:600;font-size:15px}
-.models button[aria-pressed=true]{outline:2px solid #7fead6}
-.models button:hover span{background:#324365}
-.models button[aria-pressed=true] span{background:#7fead6;color:#0a2033}
-.models button[aria-pressed=false] svg{opacity:.5}
+.models button{background:white;box-shadow:0 0 0 1px var(--line),0 3px 9px #203b710a}
+.models button span{display:flex;gap:8px;align-items:center;justify-content:center;color:#42516b;padding:9px 0;font-weight:600;font-size:15px}
+.models button:hover span{background:#edf2ff;color:var(--blue)}
+.models button[aria-pressed=true]{box-shadow:0 0 0 2px var(--blue),0 4px 12px #2454e822}
+.models button[aria-pressed=true] span{background:var(--blue);color:white}
+.models button[aria-pressed=false] svg{opacity:.72}
 .transport{background:#111c33;border-radius:0 0 14px 14px;color:white;display:flex;align-items:center;gap:12px;min-height:54px;padding:8px 15px}
 .transport input{flex:1;min-width:0;cursor:pointer;accent-color:#80e9d4}
 .transport button{width:34px;height:34px;border-radius:50%}
 .transport button:hover{color:#80e9d4}
 .transport button:first-child{background:white;color:#15233a}
-#compareBar{background:transparent;padding:15px 0 2px}
+#compareBar{background:white;color:var(--muted);border:1px solid var(--line);border-radius:12px;margin-top:16px}
+#compareBar input{accent-color:var(--blue)}
 .choices{display:flex;gap:8px;flex-wrap:wrap;margin:24px 0 18px}
 .choices button,#showTracks{border:1px solid #d3ddeb;border-radius:22px;padding:7px 16px;font-size:14px;font-weight:550}
 .choices button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:white}
