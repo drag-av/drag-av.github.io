@@ -155,6 +155,7 @@ film.addEventListener("timeupdate", () => {
 film.addEventListener("play", () => pauseOthers(film));
 
 function pauseOthers(except) {
+  if (except !== $("bounceAudio")) document.dispatchEvent(new Event("mute-intro"));
   if (except !== film) film.pause();
   if (except !== video) video.pause();
   for (const group of groups) if (group !== except) group.pause();
@@ -270,13 +271,31 @@ const comparison = [
 });
 const compare = transport("compareBar",comparison,0);
 
+// Only the hovered tile needs a decoder. Touch devices open the full player.
+const preview = document.createElement("video");
+preview.muted = preview.loop = preview.playsInline = true;
+preview.setAttribute("aria-hidden", "true");
+function stopPreview() {
+  preview.pause();
+  preview.remove();
+}
 function showTiles(id, list) {
+  stopPreview();
   $(id).replaceChildren(...list.map(item => {
     const el = document.createElement("button");
     el.innerHTML = '<img loading="lazy" alt=""><span class="tileTitle"></span><span class="open">'+icon("play")+'</span>';
     el.querySelector("img").src = asset(item.id + ".webp");
     el.querySelector(".tileTitle").textContent = item.title;
+    if (!reduced && matchMedia("(hover:hover)").matches) {
+      el.onpointerenter = () => {
+        preview.src = asset(item.id + ".mp4");
+        el.append(preview);
+        preview.play().catch(error=>{if(error.name!=="AbortError")stopPreview()});
+      };
+      el.onpointerleave = stopPreview;
+    }
     el.onclick = () => {
+      stopPreview();
       pauseOthers();
       $("clipTitle").textContent = item.title;
       $("visual").textContent = item.visual;

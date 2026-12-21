@@ -5,12 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>DragAV: Motion-Controllable Joint Audio-Video Generation</title>
   <meta name="description" content="Explore DragAV with synchronized comparisons, motion transfer and interactive dataset samples. Scrub through point trajectories, generated video and stereo sound on a shared timeline.">
-  <meta name="theme-color" content="#ffffff">
-  <link rel="stylesheet" href="style.css?v=7">
+  <meta name="theme-color" content="#080808">
+  <link rel="stylesheet" href="style.css?v=8">
   <script defer src="motion.js?v=2"></script>
-  <script defer src="player.js?v=4"></script>
+  <script defer src="player.js?v=5"></script>
   <script defer src="tracks.js"></script>
-  <script defer src="gallery.js?v=7"></script>
+  <script defer src="gallery.js?v=8"></script>
+  <script defer src="impact.js"></script>
 </head>
 <body id="top">
 <svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
@@ -25,30 +26,40 @@
 <header>
  <nav class="wrap">
   <a class="brand" href="#top">DragAV</a>
-  <div class="links"><a href="#examples">Examples</a><a href="#film">Video</a><a href="#compare">Compare</a><a href="#gallery">Gallery</a><a href="#transfer">Transfer</a><a href="#method">Method</a><a href="#data">Dataset</a><a href="#bench">Bench</a><a href="#citation">BibTeX</a></div>
-  <button id="listen"><svg><use href="#sound"/></svg><span>Play with sound</span></button>
+  <div class="links" id="links">
+   <a href="#examples">Examples</a><a href="#compare">Compare</a><a href="#gallery">Gallery</a><a href="#transfer">Transfer</a><a href="#film">Video</a><a href="#method">Method</a><a href="#data">Dataset</a><a href="#bench">Benchmark</a>
+  </div>
+  <a class="cite" href="#citation">BibTeX ↗</a>
+  <button id="menu" aria-expanded="false" aria-controls="links">Menu</button>
  </nav>
 </header>
 <main>
- <section class="intro">
-  <div class="art" aria-hidden="true">
-   <svg viewBox="0 0 1440 235" preserveAspectRatio="none">
-    <defs>
-     <linearGradient id="fade"><stop stop-color="#4877ff" stop-opacity=".1"/><stop offset=".68" stop-color="#4877ff"/><stop offset="1" stop-color="#4877ff" stop-opacity=".2"/></linearGradient>
-     <path id="bounce" d="M-32 40 Q43 19 107 180 Q188 -51 270 145 Q308 44 367 113 Q403 76 437 94"/>
-    </defs>
-    <g fill="none" stroke="url(#fade)" stroke-width="2">
-     <use href="#bounce" stroke-dasharray="4 6"/>
-     <use href="#bounce" transform="translate(-14 31) scale(1 .88)" opacity=".28"/>
-     <use href="#bounce" transform="translate(-28 65) scale(1 .75)" opacity=".13"/>
-    </g>
-    <g fill="#3565ef" stroke="#fff" stroke-width="3"><circle cx="107" cy="180" r="6"/><circle cx="188" cy="56" r="7"/><circle cx="270" cy="145" r="6"/><circle cx="367" cy="113" r="5"/></g>
-    <g id="waveArt"></g>
-   </svg>
+ <section class="intro" aria-labelledby="title" aria-describedby="coverNote">
+  <p class="sr" id="coverNote">Interactive illustration of a basketball bouncing to the generated soundtrack. Scrub the waveform to control the timing.</p>
+  <canvas id="impact" aria-hidden="true"></canvas>
+  <audio id="bounceAudio" preload="none" loop></audio>
+  <div id="grab" aria-hidden="true"></div>
+  <div class="wrap cover">
+   <div class="identity">
+    <h1 id="title">Drag<span>AV</span></h1>
+    <h2>Motion-Controllable Joint<br>Audio-Video Generation</h2>
+    <div class="resources">
+     <button id="watchFilm" aria-controls="film"><svg aria-hidden="true"><use href="#play"/></svg>Method video <span>1:24</span></button>
+     <a href="https://github.com/guangzhaoli/DragAV">GitHub ↗</a>
+     <a href="https://huggingface.co/guangzhaoli/DragAV">Model ↗</a>
+    </div>
+   </div>
+   <div class="deck">
+    <div class="deckTitle"><span>Ball bounce</span> Drag the ball or scrub the audio</div>
+    <button id="motionToggle" aria-label="Pause animation"><svg><use href="#pause"/></svg></button>
+    <button id="soundToggle"><svg><use href="#mute"/></svg><span>Sound off</span></button>
+    <div class="timeline"><canvas id="signal"></canvas><input type="range" id="cursor" min="0" max="1000" value="0" aria-label="Scrub basketball motion and audio"></div>
+    <output id="clock">0.00 / 5.17</output>
+    <a href="#examples">Explore ↓</a>
+   </div>
   </div>
-  <div class="wrap">
-   <h1>Drag<span>AV</span></h1>
-   <h2>Motion-Controllable Joint Audio-Video Generation</h2>
+ </section>
+ <section class="byline wrap" aria-label="Authors">
    <div class="authors">
     <span>Guangzhao Li<sup>1,2</sup></span> <span>Jiaming Wang<sup>1,2</sup></span>
     <span>Huayu Zheng<sup>1</sup></span> <span>Qingyan Wei<sup>1</sup></span>
@@ -60,14 +71,14 @@
     <span><sup>3</sup> Hong Kong Polytechnic University</span><span><sup>4</sup> Xi’an Jiaotong University</span>
    </div>
    <p class="note">* Corresponding author</p>
-   <div class="resources">
-    <button id="watchFilm" aria-controls="film"><svg aria-hidden="true"><use href="#play"/></svg>Method video <span>1:24</span></button>
-    <a href="https://github.com/guangzhaoli/DragAV">GitHub ↗</a>
-    <a href="https://huggingface.co/guangzhaoli/DragAV">DragAV ckpt ↗</a>
-   </div>
-  </div>
  </section>
- <section class="wrap" id="examples" aria-label="Interactive examples">
+ <div class="theater">
+ <section class="wrap section" id="examples" aria-label="Interactive examples">
+  <div class="eyebrow">Motion control</div>
+  <div class="heading"><h2>Follow the path. <em>Hear the impact.</em></h2>
+   <button id="listen"><svg><use href="#sound"/></svg><span>Play with sound</span></button>
+  </div>
+  <p class="lead">Give DragAV an image, a caption and a set of paths. It generates the moving scene and its stereo soundtrack together.</p>
   <div class="stage">
    <div class="pair">
     <div class="view">
@@ -98,10 +109,41 @@
   <div id="strip" role="group" aria-label="Choose an example"></div>
   <p class="hint">Drag the waveform to compare the input tracks with the generated motion and sound. The dots show a subset of the controls.</p>
  </section>
- <section id="overview" class="wrap overview">
+ <section class="tint" id="compare">
+  <div class="wrap">
+   <div class="eyebrow">Side by side</div>
+   <h2>One swing. <em>Four soundtracks.</em></h2>
+   <p class="lead">Select a model to hear its soundtrack. Watch the club head pass the ground and listen for the strike.</p>
+   <div id="models" class="models" role="group" aria-label="Select the soundtrack"></div>
+   <div class="transport" id="compareBar"></div>
+   <p class="hint">All four methods receive the same first frame and prompt. AVControl and DragAV also receive the same trajectories. LTX-2 and H3 run without trajectory input.</p>
+  </div>
+ </section>
+ <section class="wrap section" id="gallery">
+  <div class="eyebrow">Video gallery</div>
+  <h2>Choose what moves.</h2>
+  <p class="lead">Move a single object, choreograph a collision or move the entire camera. Open a clip for its soundtrack and prompt.</p>
+  <div class="choices" id="filters" role="group" aria-label="Filter generated videos"></div>
+  <div id="clips" class="tiles"></div>
+ </section>
+ <section class="wrap section" id="transfer">
+  <div class="eyebrow">Motion transfer</div>
+  <h2>Same motion. <em>New scene.</em></h2>
+  <p class="lead">We track points in a source video, then pair those paths with a different first frame and a new prompt. The source is silent here. The soundtrack comes from the generated scene.</p>
+  <div class="choices" id="transfers" role="group" aria-label="Choose motion transfer"></div>
+  <div class="triptych">
+   <div><video id="sourceClip" playsinline muted preload="none" aria-label="Silent source video"></video><strong>01 &nbsp; Source motion</strong></div>
+   <div><img id="editedFrame" alt="Edited first frame"><strong>02 &nbsp; New first frame</strong></div>
+   <div><video id="transferClip" playsinline preload="none" aria-label="Generated result with sound"></video><strong>03 &nbsp; DragAV output</strong></div>
+  </div>
+  <div class="transport" id="transferBar"></div>
+  <p class="listening" id="transferNote" aria-live="polite"></p>
+ </section>
+ </div>
+ <section id="overview" class="wrap section overview">
   <div class="filmHeading">
    <div><div class="eyebrow">Method video</div>
-    <h2>How DragAV works</h2>
+    <h2>How DragAV works.</h2>
    </div>
    <a href="#method">View architecture ↓</a>
   </div>
@@ -122,40 +164,10 @@
    </div>
   </div>
  </section>
- <section class="tint" id="compare">
-  <div class="wrap">
-   <div class="eyebrow">Side by side</div>
-   <h2>One golf swing, four soundtracks</h2>
-   <p class="lead">Watch the club head as it passes the ground. Select a video to hear its soundtrack while all four play together. Does the impact fall at the same instant?</p>
-   <div id="models" class="models" role="group" aria-label="Select the soundtrack"></div>
-   <div class="transport" id="compareBar"></div>
-   <p class="hint">All four methods receive the same first frame and prompt. AVControl and DragAV also receive the same trajectories. LTX-2 and H3 run without trajectory input.</p>
-  </div>
- </section>
- <section class="wrap section" id="gallery">
-  <div class="eyebrow">Video gallery</div>
-  <h2>Controlling what moves</h2>
-  <p class="lead">Move a single object, choreograph a collision or move the entire camera. Open any clip to hear the result and read its prompt.</p>
-  <div class="choices" id="filters" role="group" aria-label="Filter generated videos"></div>
-  <div id="clips" class="tiles"></div>
- </section>
- <section class="wrap section" id="transfer">
-  <div class="eyebrow">Motion transfer</div>
-  <h2>Keep the movement, change the scene</h2>
-  <p class="lead">We track points in a source video, then pair those paths with a different first frame and a new prompt. The source is silent here. The soundtrack comes from the generated scene.</p>
-  <div class="choices" id="transfers" role="group" aria-label="Choose motion transfer"></div>
-  <div class="triptych">
-   <div><video id="sourceClip" playsinline muted preload="none" aria-label="Silent source video"></video><strong>01 &nbsp; Source motion</strong></div>
-   <div><img id="editedFrame" alt="Edited first frame"><strong>02 &nbsp; New first frame</strong></div>
-   <div><video id="transferClip" playsinline preload="none" aria-label="Generated result with sound"></video><strong>03 &nbsp; DragAV output</strong></div>
-  </div>
-  <div class="transport" id="transferBar"></div>
-  <p class="listening" id="transferNote" aria-live="polite"></p>
- </section>
  <section class="wrap section" id="method">
   <div class="filmHeading">
    <div><div class="eyebrow">Method</div>
-    <h2>Model architecture</h2>
+    <h2>Model architecture.</h2>
    </div>
    <a href="media/architecture.pdf" target="_blank" rel="noopener">Open figure PDF ↗</a>
   </div>
@@ -177,7 +189,7 @@
  <section class="wrap section" id="data">
   <div class="filmHeading">
    <div><div class="eyebrow">Dataset pipeline</div>
-    <h2>How we built DragAV-500K</h2>
+    <h2>Building DragAV-500K.</h2>
    </div>
    <a href="media/dataset-pipeline.pdf" target="_blank" rel="noopener">Open figure PDF ↗</a>
   </div>
@@ -206,7 +218,7 @@
  </section>
  <section class="wrap section" id="bench">
   <div class="eyebrow">Evaluation</div>
-  <h2>DragAV-Bench</h2>
+  <h2>DragAV-Bench.</h2>
   <p class="lead">The benchmark covers 1,000 clips across 200 categories of sound-producing objects. In each clip, one moving object produces an identifiable sound. These examples show how different a brief impact can be from sustained friction.</p>
   <div class="tiles" id="benchClips"></div>
   <p class="hint">Selected DragAV generations from the benchmark. These examples illustrate the tasks and are not an independent evaluation of the released checkpoint.</p>

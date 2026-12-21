@@ -15,7 +15,7 @@ const scenes = [
 ];
 const $ = id => document.getElementById(id);
 const video = $("result"), points = $("points").getContext("2d"), wave = $("wave").getContext("2d");
-const playedColor = getComputedStyle(wave.canvas).getPropertyValue("--blue").trim();
+const playedColor = getComputedStyle(wave.canvas).getPropertyValue("--accent").trim();
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const lengthSeconds = 124 / 24;
 let index = 0;
@@ -27,11 +27,6 @@ const svg = (id, name, attrs) => {
 };
 
 const ball = motion.snd_basketball;
-for (let i = 0; i < 72; i++) {
-  const h = 2 + 56 * Math.sin(i * Math.PI / 72) * (.25 + .75 * Math.abs(Math.sin(i / 6.4))) * (.44 + .56 * Math.abs(Math.cos(i * .66)));
-  svg("waveArt", "line", {x1: 1005+i*6.2, x2: 1005+i*6.2, y1: 115-h, y2: 115+h,
-    stroke: "#4478f8", "stroke-width": 2.6, "stroke-linecap": "round", opacity: .23+.52*Math.sin(i*Math.PI/72)});
-}
 const y = ball.paths[0].filter((_, i) => i % 2);
 const lo = Math.min(...y), span = Math.max(...y) - lo;
 svg("height", "polyline", {points: y.map((v,i) => [i*800/y.length, 8+82*(v-lo)/span].join(",")).join(" "),
@@ -49,7 +44,7 @@ function drawPaths(paths, frame) {
   points.shadowColor = "rgba(0,0,0,.42)";
   points.shadowBlur = 4;
   for (const [i,track] of paths.entries()) {
-    const color = ["#75ffe0","#ffdf66","#92c8ff"][i%3];
+    const color = ["#ff8745","#ffe495","#92c8ff"][i%3];
     const visible = track[frame*2] >= 0;
     const radius = paths.length === 1 ? 9 : 5;
     points.strokeStyle = color;
@@ -87,7 +82,7 @@ function render() {
   for(let j=0;j<n;j++) {
     const from=Math.floor(j*bars.length/n), to=Math.floor((j+1)*bars.length/n);
     const size=Math.max(4,Math.max(...bars.slice(from,to))*h*.009);
-    wave.fillStyle=j/n<fraction ? playedColor : "#8293af";
+    wave.fillStyle=j/n<fraction ? playedColor : "#736e69";
     wave.fillRect(j*w/n,(h-size)/2,Math.max(2,w/n*.6),size);
   }
   wave.fillStyle=playedColor;
@@ -171,4 +166,13 @@ $("copyBib").onclick=async()=>{
   setTimeout(()=>label.textContent="Copy",1900);
 };
 sync();
-if (!reduced) play();
+// Keep the large player idle until it enters the viewport.
+let resumeExample = !reduced;
+new IntersectionObserver(([entry]) => {
+  if (!entry.isIntersecting) {
+    if (!video.paused) {resumeExample = video.muted; video.pause();}
+  } else if (resumeExample && video.muted && !document.hidden && $("introVideo").paused && $("bounceAudio").paused && !document.querySelector("dialog[open]") && [...document.querySelectorAll("video")].every(v=>v.paused)) {
+    resumeExample = false;
+    play();
+  }
+}).observe(video);
