@@ -7,11 +7,11 @@
   <meta name="description" content="Explore DragAV with synchronized comparisons, motion transfer and interactive dataset samples. Scrub through point trajectories, generated video and stereo sound on a shared timeline.">
   <meta name="theme-color" content="#ffffff">
   <link rel="icon" href="mark.svg">
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=5">
   <script defer src="motion.js?v=2"></script>
   <script defer src="player.js?v=4"></script>
   <script defer src="tracks.js"></script>
-  <script defer src="gallery.js"></script>
+  <script defer src="gallery.js?v=5"></script>
 </head>
 <body id="top">
 <svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
@@ -61,6 +61,11 @@
     <span><sup>3</sup> Hong Kong Polytechnic University</span><span><sup>4</sup> Xi’an Jiaotong University</span>
    </div>
    <p class="note">* Corresponding author</p>
+   <div class="resources">
+    <button id="watchFilm" aria-controls="film"><svg aria-hidden="true"><use href="#play"/></svg>Watch video <span>1:02</span></button>
+    <a href="https://github.com/guangzhaoli/DragAV">GitHub ↗</a>
+    <a href="https://huggingface.co/guangzhaoli/DragAV">DragAV ckpt ↗</a>
+   </div>
   </div>
  </section>
  <section class="wrap" id="examples" aria-label="Interactive examples">
@@ -98,10 +103,21 @@
   <div>
    <div class="eyebrow">Abstract</div>
    <h2>Can a motion path tell a model when to make a sound?</h2>
+   <p>A prompt can describe a golf swing. A path also specifies when the club reaches the ground. DragAV takes an image, a caption and point trajectories to generate video and stereo sound together.</p>
+   <p>Video tokens receive a compact memory of where points move. Audio tokens receive changes in speed and direction at a finer time resolution.</p>
   </div>
-  <div>
-   <p>A text prompt can describe a golf swing. A path also specifies when the club reaches the ground. DragAV uses that extra information to generate motion and stereo sound together from a single image, a caption and a set of point trajectories.</p>
-   <p>We give each stream a different view of the same motion. Video tokens receive a compact memory of where points move. Audio tokens receive changes in speed and direction at a finer time resolution. We also introduce DragAV-500K for learning these relationships and DragAV-Bench for testing them.</p>
+  <div class="filmPanel" id="film">
+   <video id="introVideo" controls playsinline preload="none" poster="media/intro.webp" aria-label="DragAV project video" src="media/intro.mp4">
+    <track kind="captions" src="media/intro.vtt" srclang="en" label="English">
+   </video>
+   <div class="chapters" aria-label="Video chapters" role="group">
+    <button data-time="0">Overview</button>
+    <button data-time="5.167">Motion</button>
+    <button data-time="25.833">Camera</button>
+    <button data-time="36.167">Transfer</button>
+    <button data-time="46.5">Dataset</button>
+    <button data-time="51.667">Bench</button>
+   </div>
   </div>
  </section>
  <section class="tint" id="compare">

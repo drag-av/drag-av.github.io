@@ -133,7 +133,29 @@ function choices(id, labels, choose) {
 
 // Each synchronized group has a single clock and one audible stream.
 const groups = [];
+const film = $("introVideo");
+const chapters = [...document.querySelectorAll(".chapters button")];
+
+function playFilm(time) {
+  pauseOthers(film);
+  film.currentTime = time;
+  film.play().catch(() => film.focus({preventScroll:true}));
+}
+$("watchFilm").onclick = () => {
+  $("film").scrollIntoView({block:"center", behavior: reduced ? "instant" : "smooth"});
+  playFilm(0);
+};
+for (const chapter of chapters) {
+  chapter.onclick = () => playFilm(Number(chapter.dataset.time));
+}
+film.addEventListener("timeupdate", () => {
+  const current = chapters.filter(b => Number(b.dataset.time) <= film.currentTime).pop();
+  for (const b of chapters) b.setAttribute("aria-current", b === current && !film.ended ? "true" : "false");
+});
+film.addEventListener("play", () => pauseOthers(film));
+
 function pauseOthers(except) {
+  if (except !== film) film.pause();
   if (except !== video) video.pause();
   for (const group of groups) if (group !== except) group.pause();
 }
