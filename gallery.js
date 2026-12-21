@@ -155,7 +155,7 @@ film.addEventListener("timeupdate", () => {
 film.addEventListener("play", () => pauseOthers(film));
 
 function pauseOthers(except) {
-  if (except !== $("bounceAudio")) document.dispatchEvent(new Event("mute-intro"));
+  if (except !== $("heroVideo")) $("heroVideo").pause();
   if (except !== film) film.pause();
   if (except !== video) video.pause();
   for (const group of groups) if (group !== except) group.pause();

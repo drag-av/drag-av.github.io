@@ -6,12 +6,12 @@
   <title>DragAV: Motion-Controllable Joint Audio-Video Generation</title>
   <meta name="description" content="Explore DragAV with synchronized comparisons, motion transfer and interactive dataset samples. Scrub through point trajectories, generated video and stereo sound on a shared timeline.">
   <meta name="theme-color" content="#080808">
-  <link rel="stylesheet" href="style.css?v=8">
+  <link rel="stylesheet" href="style.css?v=9">
   <script defer src="motion.js?v=2"></script>
-  <script defer src="player.js?v=5"></script>
+  <script defer src="player.js?v=6"></script>
   <script defer src="tracks.js"></script>
-  <script defer src="gallery.js?v=8"></script>
-  <script defer src="impact.js"></script>
+  <script defer src="gallery.js?v=9"></script>
+  <script defer src="scene.js"></script>
 </head>
 <body id="top">
 <svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
@@ -34,11 +34,12 @@
  </nav>
 </header>
 <main>
- <section class="intro" aria-labelledby="title" aria-describedby="coverNote">
-  <p class="sr" id="coverNote">Interactive illustration of a basketball bouncing to the generated soundtrack. Scrub the waveform to control the timing.</p>
-  <canvas id="impact" aria-hidden="true"></canvas>
-  <audio id="bounceAudio" preload="none" loop></audio>
-  <div id="grab" aria-hidden="true"></div>
+ <section class="intro" aria-labelledby="title">
+  <div class="projection" id="projection" data-view="flow" role="group" tabindex="0" aria-label="Interactive video. Use arrow keys to step through frames. Press Space to play, pause or strike the drum." aria-describedby="coverNote">
+   <video id="heroVideo" tabindex="-1" muted playsinline loop preload="auto" poster="media/roll_ship_l.webp" src="media/roll_ship_l.mp4" aria-label="Icebreaker, generated video and sound"></video>
+   <canvas id="particles" aria-hidden="true"></canvas>
+   <canvas id="trails" width="1408" height="768" aria-hidden="true"></canvas>
+  </div>
   <div class="wrap cover">
    <div class="identity">
     <h1 id="title">Drag<span>AV</span></h1>
@@ -49,13 +50,23 @@
      <a href="https://huggingface.co/guangzhaoli/DragAV">Model ↗</a>
     </div>
    </div>
+   <div class="switcher" role="group" aria-label="View mode">
+    <button data-view="flow" aria-pressed="true">Particles</button>
+    <button data-view="paths" aria-pressed="false">Trajectories</button>
+    <button data-view="original" aria-pressed="false">Original</button>
+   </div>
    <div class="deck">
-    <div class="deckTitle"><span>Ball bounce</span> Drag the ball or scrub the audio</div>
-    <button id="motionToggle" aria-label="Pause animation"><svg><use href="#pause"/></svg></button>
-    <button id="soundToggle"><svg><use href="#mute"/></svg><span>Sound off</span></button>
-    <div class="timeline"><canvas id="signal"></canvas><input type="range" id="cursor" min="0" max="1000" value="0" aria-label="Scrub basketball motion and audio"></div>
-    <output id="clock">0.00 / 5.17</output>
-    <a href="#examples">Explore ↓</a>
+    <div class="reel">
+     <div class="takes" role="group" aria-label="Featured scenes"></div>
+     <p id="coverNote" aria-live="polite">Drag across the ship to roll the camera</p>
+    </div>
+    <div class="playback">
+     <button id="motionToggle" aria-label="Play scene"><svg><use href="#play"/></svg></button>
+     <button id="soundToggle" aria-label="Enable sound"><svg><use href="#mute"/></svg><span>Sound off</span></button>
+     <div class="timeline"><canvas id="signal"></canvas><input type="range" id="cursor" min="0" max="1000" value="0" aria-label="Scrub generated video and sound"></div>
+     <output id="clock">0.00 / 5.17</output>
+     <a href="#examples">Explore ↓</a>
+    </div>
    </div>
   </div>
  </section>

@@ -171,7 +171,7 @@ let resumeExample = !reduced;
 new IntersectionObserver(([entry]) => {
   if (!entry.isIntersecting) {
     if (!video.paused) {resumeExample = video.muted; video.pause();}
-  } else if (resumeExample && video.muted && !document.hidden && $("introVideo").paused && $("bounceAudio").paused && !document.querySelector("dialog[open]") && [...document.querySelectorAll("video")].every(v=>v.paused)) {
+  } else if (resumeExample && video.muted && !document.hidden && $("introVideo").paused && !document.querySelector("dialog[open]") && [...document.querySelectorAll("video")].every(v=>v.paused||v.muted)) {
     resumeExample = false;
     play();
   }
