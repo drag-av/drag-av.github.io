@@ -141,12 +141,6 @@ header{position:sticky;top:0;z-index:4;background:#ffffffef;backdrop-filter:blur
 #watchFilm span{font-weight:400;color:#e2edff}
 #watchFilm svg{width:14px;height:14px}
 .filmPanel{width:100%;margin-top:24px;scroll-margin-top:12px}
-.filmStage{position:relative}
-#playOverview[hidden]{display:none}
-#playOverview{position:absolute;inset:0;width:100%;height:100%;align-items:flex-end;border-radius:15px;overflow:hidden}
-#playOverview span{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:16.3%;min-height:35px;background:var(--soft);color:var(--blue);font-size:clamp(13px,1.7vw,19px);font-weight:650}
-#playOverview svg{width:1em;height:1em}
-#playOverview:hover span{background:#e9f0ff}
 .filmPanel video{display:block;width:100%;aspect-ratio:16/9;background:var(--soft);border-radius:15px;box-shadow:0 0 0 1px var(--line),0 6px 20px #21386215}
 .chapters{gap:4px;margin-top:13px}
 .chapters button{border-radius:18px;color:var(--muted);font-size:13px;font-weight:550;padding:5px 10px}

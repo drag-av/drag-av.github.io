@@ -7,11 +7,11 @@
   <meta name="description" content="Explore DragAV with synchronized comparisons, motion transfer and interactive dataset samples. Scrub through point trajectories, generated video and stereo sound on a shared timeline.">
   <meta name="theme-color" content="#ffffff">
   <link rel="icon" href="mark.svg">
-  <link rel="stylesheet" href="style.css?v=6">
+  <link rel="stylesheet" href="style.css?v=7">
   <script defer src="motion.js?v=2"></script>
   <script defer src="player.js?v=4"></script>
   <script defer src="tracks.js"></script>
-  <script defer src="gallery.js?v=6"></script>
+  <script defer src="gallery.js?v=7"></script>
 </head>
 <body id="top">
 <svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
@@ -107,12 +107,9 @@
    <a href="#method">View architecture ↓</a>
   </div>
   <div class="filmPanel" id="film">
-   <div class="filmStage">
-    <video id="introVideo" controls playsinline preload="none" poster="media/method-film.webp" aria-label="Narrated walkthrough of the DragAV architecture" src="media/method-film.mp4">
-     <track kind="captions" src="media/method-film.vtt" srclang="en" label="English">
-    </video>
-    <button id="playOverview" hidden aria-controls="introVideo"><span><svg aria-hidden="true"><use href="#play"/></svg>Play method video</span></button>
-   </div>
+   <video id="introVideo" controls playsinline preload="metadata" poster="media/method-film.webp?v=2" aria-label="Narrated walkthrough of the DragAV architecture" src="media/method-film.mp4">
+    <track kind="captions" src="media/method-film.vtt" srclang="en" label="English">
+   </video>
    <div class="chapters" aria-label="Video chapters" role="group">
     <button type="button" data-time="0.000">Overview</button>
     <button type="button" data-time="7.208">Inputs</button>
