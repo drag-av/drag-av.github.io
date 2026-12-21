@@ -176,12 +176,19 @@
   </div>
  </section>
  <section class="wrap section" id="data">
-  <div class="eyebrow">Dataset</div>
-  <h2>Inside DragAV-500K</h2>
-  <p class="lead">We screen real clips for sounds caused by visible actions. We also generate clips from real first frames and screen those results again. Each selected clip receives a caption, synchronized audio and dense point tracks.</p>
+  <div class="filmHeading">
+   <div><div class="eyebrow">Dataset pipeline</div>
+    <h2>How we built DragAV-500K</h2>
+   </div>
+   <a href="media/dataset-pipeline.pdf" target="_blank" rel="noopener">Open figure PDF ↗</a>
+  </div>
+  <p class="lead">We keep real clips where a visible action produces the sound. H3 generates new clips from selected frames of rejected videos. We screen the results, then caption and track points in every accepted clip.</p>
+  <a class="architecture" href="media/dataset-pipeline.png" target="_blank" rel="noopener" aria-label="Open the full-resolution DragAV-500K dataset pipeline and statistics">
+   <img loading="lazy" src="media/dataset-pipeline.png" width="3100" height="1571" alt="DragAV-500K construction pipeline. Real and generated clips pass separate screening stages before captioning and point tracking. The charts compare duration, sound types, motion and sound onsets across the two subsets.">
+  </a>
   <div class="facts">
-   <div><strong>~500K</strong>Audio-video clips</div><div><strong>16,384</strong>Tracks per clip</div>
-   <div><strong>124</strong>Frames per clip</div><div><strong>24 fps</strong>Video frame rate</div>
+   <div><strong>200K</strong>Real clips</div><div><strong>300K</strong>Generated clips</div>
+   <div><strong>858 h</strong>Total duration</div><div><strong>16,384</strong>Tracks per clip</div>
   </div>
   <div class="samples">
    <div class="sampleview">
