@@ -2,6 +2,7 @@
 
 const scenes = [
   ["snd_basketball", "Basketball", "Listen for the shorter gaps between bounces as the ball loses height."],
+  ["golf", "Golf swing", "Follow the arc of the club and listen for the moment of contact."],
   ["ap_heli", "Approach", "Follow the helicopter as it gets closer and the rotor noise grows louder."],
   ["snd_drum", "Snare drum", "Compare the downward strokes of the drumstick with the sharp peaks in the waveform."],
   ["multi_balloons_xl", "Two balloons", "Follow the two balloons as they move in different directions over the lake."],
@@ -11,8 +12,6 @@ const scenes = [
   ["roll_ship_l", "Camera roll", "The camera rotates above an icebreaker moving through the ice."],
   ["zoom_palace_xl", "Palace zoom", "The camera moves in toward the fountain under the central arch."],
   ["obj_heli_fly", "Takeoff", "A helicopter lifts off the runway and moves away to the left."],
-  ["goalie", "Hockey save", "Listen for the thud as the puck meets the glove."],
-  ["golf", "Golf swing", "Follow the arc of the club and listen for the moment of contact."]
 ];
 const $ = id => document.getElementById(id);
 const video = $("result"), points = $("points").getContext("2d"), wave = $("wave").getContext("2d");
