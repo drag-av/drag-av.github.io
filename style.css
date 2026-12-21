@@ -182,7 +182,7 @@ footer .brand{font-size:17px}
 .tiles{grid-template-columns:repeat(4,1fr);gap:14px;margin-top:16px}
 .tiles button::after{z-index:1;pointer-events:none;content:"";position:absolute;inset:0;background:linear-gradient(transparent 42%,#060b1fd9)}
 .tiles img{transition:transform .35s}
-.tiles button:hover img{transform:scale(1.05)}
+#benchClips button:hover img{transform:scale(1.05)}
 .tiles button span{position:absolute;z-index:2}
 .tileTitle{left:14px;bottom:10px;font-size:15px;font-weight:600}
 .open{display:grid;place-items:center;right:10px;top:10px;background:#111d39af;border:1px solid #ffffff66;border-radius:50%;height:30px;width:30px}
@@ -192,7 +192,7 @@ dialog{max-width:760px;width:92%;border:0;border-radius:18px;color:var(--ink);pa
 dialog::backdrop{background:#09132dd9;backdrop-filter:blur(8px)}
 body:has(dialog[open]){overflow:hidden}
 .dialoghead{display:flex;align-items:center;justify-content:space-between;padding:14px 22px}
-.dialoghead button{font-size:26px;line-height:1;width:32px;height:32px;background:#eff3fb;border-radius:50%}
+#closeScreen{font-size:26px;line-height:1;width:32px;height:32px;background:#eff3fb;border-radius:50%}
 dialog video{width:100%;display:block;background:black;aspect-ratio:11/6}
 .prompt{padding:22px;font-size:15px}
 .prompt strong{font-size:13px;color:var(--accent)}
@@ -349,4 +349,23 @@ dialog video{width:100%;display:block;background:black;aspect-ratio:11/6}
  .switcher{right:auto;left:50%;transform:translateX(-50%);top:auto;bottom:180px;padding:3px}
  .switcher button{font-size:12px;padding:6px 12px}
  .projection{width:100%;left:0;top:28%;height:46%}
+}
+
+.galleryTools{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+#filters{margin:0}
+.pathToggle{border:1px solid currentColor;border-radius:24px;font-size:13px;padding:7px 14px;white-space:nowrap}
+.pathToggle[hidden]{display:none}
+#galleryToggle{color:#f7c8ac}
+#galleryToggle:hover{color:var(--ember)}
+#clipToggle{margin-left:auto;color:var(--accent)}
+.dialoghead{gap:12px}
+.clipStage{position:relative}
+#clips canvas,#clipPaths{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;object-fit:cover}
+#clips canvas{z-index:2}
+#clips button span{z-index:3}
+@media(max-width:650px){
+ .dialoghead{padding:10px;gap:6px}
+ .dialoghead h3{font-size:16px}
+ #closeScreen{flex-shrink:0}
+ .pathToggle{font-size:12px;padding:6px 9px}
 }

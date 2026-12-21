@@ -271,13 +271,103 @@ const comparison = [
 });
 const compare = transport("compareBar",comparison,0);
 
+// The posters are the first frames at or after 1.65 s (frame 40 at 24 fps).
+const posterFrame = 40;
+const pathSwitches = [$("galleryToggle"), $("clipToggle")];
+let pathsOn = true;
+function drawControlPaths(canvas, frame) {
+  const ctx = canvas.getContext("2d");
+  const paths = galleryPaths[canvas.dataset.clip];
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  if (!paths || !pathsOn) return;
+  const width = Math.max(canvas.clientWidth, canvas.clientHeight * 11/6);
+  const scale = Math.max(1, Math.min(2.45, 640 / width));
+  const ratio = canvas.width / 704;
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  ctx.lineCap = ctx.lineJoin = "round";
+  const colors = ["#ff9653", "#72faff", "#ffe985"];
+  paths.forEach((path, i) => {
+    const color = colors[i % colors.length];
+    const k = frame * 2;
+    // A dashed guide shows the input path, the solid segment follows playback.
+    for (const guide of [true, false]) {
+      ctx.beginPath();
+      let pen = false;
+      const first = guide ? 0 : Math.max(0, k-48);
+      const last = guide ? path.length-2 : k;
+      for (let j=first; j<=last; j+=2) {
+        if (path[j]<0) { pen=false; continue; }
+        if (pen) ctx.lineTo(path[j],path[j+1]);
+        else ctx.moveTo(path[j],path[j+1]);
+        pen=true;
+      }
+      ctx.setLineDash(guide ? [4*scale,3.5*scale] : []);
+      ctx.strokeStyle = "#0009";
+      ctx.lineWidth = (guide ? 3.5 : 5) * scale;
+      ctx.stroke();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = (guide ? 1.8 : 3) * scale;
+      ctx.stroke();
+    }
+    if (path[k]<0) return;
+    ctx.beginPath();
+    ctx.arc(path[k],path[k+1],5*scale,0,Math.PI*2);
+    ctx.strokeStyle="#111a";
+    ctx.lineWidth=4*scale;
+    ctx.stroke();
+    ctx.fillStyle=color;
+    ctx.fill();
+    ctx.lineWidth=1.6*scale;
+    ctx.strokeStyle="white";
+    ctx.stroke();
+  });
+}
+
+function followClip(player, getOverlay) {
+  let animation;
+  function tick() {
+    const overlay=getOverlay();
+    if(!overlay)return;
+    drawControlPaths(overlay, Math.min(123,Math.floor(player.currentTime*24)));
+    if (!player.paused && pathsOn && overlay.dataset.clip) animation=requestAnimationFrame(tick);
+  }
+  function refresh() {
+    cancelAnimationFrame(animation);
+    tick();
+  }
+  for (const type of ["play","pause","seeked","loadedmetadata"]) player.addEventListener(type,refresh);
+  return refresh;
+}
+const refreshDialog = followClip($("screenVideo"), ()=>$("clipPaths"));
+function refreshPaths() {
+  for (const canvas of $("clips").querySelectorAll("canvas")) {
+    drawControlPaths(canvas,posterFrame);
+  }
+  refreshPreview();
+  refreshDialog();
+}
+for (const button of pathSwitches) {
+  button.onclick = () => {
+    pathsOn = !pathsOn;
+    for (const toggle of pathSwitches) {
+      toggle.setAttribute("aria-pressed", pathsOn);
+      toggle.textContent=pathsOn ? "Hide trajectories" : "Show trajectories";
+    }
+    refreshPaths();
+  };
+}
+new ResizeObserver(refreshPaths).observe($("clips"));
+
 // Only the hovered tile needs a decoder. Touch devices open the full player.
 const preview = document.createElement("video");
 preview.muted = preview.loop = preview.playsInline = true;
 preview.setAttribute("aria-hidden", "true");
+const refreshPreview=followClip(preview, ()=>preview.parentElement?.querySelector("canvas"));
 function stopPreview() {
+  const canvas = preview.parentElement?.querySelector("canvas");
   preview.pause();
   preview.remove();
+  if(canvas) drawControlPaths(canvas, posterFrame);
 }
 function showTiles(id, list) {
   stopPreview();
@@ -286,6 +376,16 @@ function showTiles(id, list) {
     el.innerHTML = '<img loading="lazy" alt=""><span class="tileTitle"></span><span class="open">'+icon("play")+'</span>';
     el.querySelector("img").src = asset(item.id + ".webp");
     el.querySelector(".tileTitle").textContent = item.title;
+    const hasPaths=!!galleryPaths[item.id];
+
+    if (hasPaths) {
+      const canvas=document.createElement("canvas");
+      canvas.width=704;
+      canvas.height=384;
+      canvas.dataset.clip=item.id;
+      canvas.setAttribute("aria-hidden","true");
+      el.append(canvas);
+    }
     if (!reduced && matchMedia("(hover:hover)").matches) {
       el.onpointerenter = () => {
         preview.src = asset(item.id + ".mp4");
@@ -297,6 +397,9 @@ function showTiles(id, list) {
     el.onclick = () => {
       stopPreview();
       pauseOthers();
+      $("clipToggle").hidden=!hasPaths;
+      $("clipPaths").dataset.clip=hasPaths ? item.id : "";
+      drawControlPaths($("clipPaths"),posterFrame);
       $("clipTitle").textContent = item.title;
       $("visual").textContent = item.visual;
       $("soundPrompt").textContent = item.sound;
@@ -306,6 +409,7 @@ function showTiles(id, list) {
     };
     return el;
   }));
+  if(id==="clips") refreshPaths();
 }
 const filters = ["All","Impacts","Object motion","Camera"];
 choices("filters",filters,i=>showTiles("clips",clips.filter(c=>c.group!=="Bench" && (!i || c.group===filters[i]))));
