@@ -151,7 +151,7 @@ $("listen").onclick=()=>{
   video.muted=false;
   video.currentTime=0;
   play();
-  if (video.getBoundingClientRect().bottom>innerHeight) $("examples").scrollIntoView();
+  if (video.getBoundingClientRect().top<0 || video.getBoundingClientRect().bottom>innerHeight) $("examples").scrollIntoView();
 };
 $("volume").onclick=()=>{video.muted=!video.muted;if(!video.muted)play();};
 video.onclick=$("toggle").onclick=()=>video.paused?play():video.pause();

@@ -4,12 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>DragAV: Motion-Controllable Joint Audio-Video Generation</title>
-  <meta name="description" content="Explore 11 DragAV examples. Scrub through point trajectories, generated video and stereo sound on a shared timeline.">
+  <meta name="description" content="Explore DragAV with synchronized comparisons, motion transfer and interactive dataset samples. Scrub through point trajectories, generated video and stereo sound on a shared timeline.">
   <meta name="theme-color" content="#ffffff">
   <link rel="icon" href="mark.svg">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=3">
   <script defer src="motion.js?v=2"></script>
-  <script defer src="player.js?v=2"></script>
+  <script defer src="player.js?v=3"></script>
+  <script defer src="tracks.js"></script>
+  <script defer src="gallery.js"></script>
 </head>
 <body id="top">
 <svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
@@ -24,7 +26,7 @@
 <header>
  <nav class="wrap">
   <a class="brand" href="#top"><img src="mark.svg" alt="" width="30" height="30">DragAV</a>
-  <div class="links"><a href="#examples">Examples</a><a href="#method">Method</a><a href="#data">Data</a><a href="#citation">BibTeX</a></div>
+  <div class="links"><a href="#examples">Examples</a><a href="#compare">Compare</a><a href="#gallery">Gallery</a><a href="#transfer">Transfer</a><a href="#method">Method</a><a href="#data">Dataset</a><a href="#bench">Bench</a><a href="#citation">BibTeX</a></div>
   <button id="listen"><svg><use href="#sound"/></svg><span>Play with sound</span></button>
  </nav>
 </header>
@@ -92,15 +94,64 @@
   <div id="strip" role="group" aria-label="Choose an example"></div>
   <p class="hint">Drag the waveform to compare the input tracks with the generated motion and sound. The dots show a subset of the controls.</p>
  </section>
+ <section id="overview" class="wrap overview">
+  <div>
+   <div class="eyebrow">Abstract</div>
+   <h2>Can a motion path tell a model when to make a sound?</h2>
+  </div>
+  <div>
+   <p>A text prompt can describe a golf swing. A path also specifies when the club reaches the ground. DragAV uses that extra information to generate motion and stereo sound together from a single image, a caption and a set of point trajectories.</p>
+   <p>We give each stream a different view of the same motion. Video tokens receive a compact memory of where points move. Audio tokens receive changes in speed and direction at a finer time resolution. We also introduce DragAV-500K for learning these relationships and DragAV-Bench for testing them.</p>
+  </div>
+ </section>
+ <section class="tint" id="compare">
+  <div class="wrap">
+   <div class="eyebrow">Side by side</div>
+   <h2>One golf swing, four soundtracks</h2>
+   <p class="lead">Watch the club head as it passes the ground. Select a video to hear its soundtrack while all four play together. Does the impact fall at the same instant?</p>
+   <div id="models" class="models" role="group" aria-label="Select the soundtrack"></div>
+   <div class="transport" id="compareBar"></div>
+   <p class="hint">All four methods receive the same first frame and prompt. AVControl and DragAV also receive the same trajectories. LTX-2 and H3 run without trajectory input.</p>
+  </div>
+ </section>
+ <section class="wrap section" id="gallery">
+  <div class="eyebrow">Video gallery</div>
+  <h2>Controlling what moves</h2>
+  <p class="lead">Move a single object, choreograph a collision or move the entire camera. Open any clip to hear the result and read its prompt.</p>
+  <div class="choices" id="filters" role="group" aria-label="Filter generated videos"></div>
+  <div id="clips" class="tiles"></div>
+ </section>
+ <section class="wrap section" id="transfer">
+  <div class="eyebrow">Motion transfer</div>
+  <h2>Keep the movement, change the scene</h2>
+  <p class="lead">We track points in a source video, then pair those paths with a different first frame and a new prompt. The source is silent here. The soundtrack comes from the generated scene.</p>
+  <div class="choices" id="transfers" role="group" aria-label="Choose motion transfer"></div>
+  <div class="triptych">
+   <div><video id="sourceClip" playsinline muted preload="none" aria-label="Silent source video"></video><strong>01 &nbsp; Source motion</strong></div>
+   <div><img id="editedFrame" alt="Edited first frame"><strong>02 &nbsp; New first frame</strong></div>
+   <div><video id="transferClip" playsinline preload="none" aria-label="Generated result with sound"></video><strong>03 &nbsp; DragAV output</strong></div>
+  </div>
+  <div class="transport" id="transferBar"></div>
+  <p class="listening" id="transferNote" aria-live="polite"></p>
+ </section>
  <section class="wrap section" id="method">
   <div class="eyebrow">Method</div>
   <h2>How motion guides video and sound</h2>
-  <p class="lead">A bounce lasts a fraction of a second. The video needs to show where the ball goes, while the sound needs to land at the moment of contact. DragAV takes a first frame, a text prompt and point trajectories, then generates both streams together without an input soundtrack.</p>
+  <p class="lead">DragAV encodes trajectories twice. One representation carries visual features along paths. The other preserves rapid changes in motion for the audio stream. Both enter the same diffusion transformer alongside the first frame and text.</p>
+  <div class="flow" role="group" aria-label="DragAV architecture">
+   <div class="inputs"><img src="media/snd_basketball.webp" alt="Input basketball image"><strong>Image + caption</strong><span>“A basketball bounces on a hardwood court.”</span></div>
+   <div class="paths">
+    <div><strong>Motion memory</strong><span>Grouped point paths</span></div>
+    <div><strong>Kinematics</strong><span>Speed and acceleration at 40 Hz</span></div>
+   </div>
+   <div class="joint"><svg viewBox="0 0 80 42" aria-hidden="true"><path d="M3 10H22Q38 10 42 24T61 34H77M3 34H22Q38 34 42 20T61 10H77" fill="none" stroke="#7bf3d4" stroke-width="3"/><path d="M3 10H22Q38 10 42 24T61 34H77" stroke="white" fill="none" stroke-width="3"/></svg><strong>Joint transformer</strong><span>Video and audio denoising</span></div>
+   <div class="outputs"><img src="media/bounce.webp" alt="Generated basketball approaching the floor"><strong>Video + stereo audio</strong><span>Separate decoders, shared timeline</span></div>
+  </div>
   <figure>
-   <div class="charthead"><strong>Basketball bounce</strong><span>5.17 seconds</span></div>
+   <div class="charthead"><strong>Timing a bounce</strong><span>5.17 seconds</span></div>
    <div class="plot"><span>Input trajectory</span><svg id="height" viewBox="0 0 800 98" preserveAspectRatio="none" role="img" aria-label="Vertical position of a tracked point on the basketball"></svg></div>
    <div class="plot"><span>Generated audio</span><svg id="audio" viewBox="0 0 800 84" preserveAspectRatio="none" role="img" aria-label="Amplitude of the generated soundtrack"></svg></div>
-   <figcaption>Vertical position of one tracked point and the generated waveform, plotted on the same timeline.</figcaption>
+   <figcaption>The dips mark the lowest position of a point on the ball. Compare them with the peaks in the generated audio below. Both plots use the same time axis.</figcaption>
   </figure>
   <div class="columns">
    <div><h3>Motion memory for video</h3><p>DragAV groups points by where they start and how they move. Memory tokens summarize their paths. During training, a correspondence loss encourages video attention to follow the same points across frames.</p></div>
@@ -108,13 +159,44 @@
   </div>
  </section>
  <section class="wrap section" id="data">
-  <div class="eyebrow">Data</div>
-  <h2>Motion and the sounds it makes</h2>
-  <div class="columns">
-   <div><h3>DragAV-500K</h3><p>About half a million clips pair sound and video with captions and dense point trajectories. The collection combines real footage selected for motion-related sounds with clips generated from real first frames.</p></div>
-   <div><h3>DragAV-Bench</h3><p>1,000 clips span 200 categories of sound-producing objects. The benchmark measures how closely the video follows the requested paths and how well sound follows motion, without requiring reference audio for the timing metric.</p></div>
+  <div class="eyebrow">Dataset</div>
+  <h2>Inside DragAV-500K</h2>
+  <p class="lead">We screen real clips for sounds caused by visible actions. We also generate clips from real first frames and screen those results again. Each selected clip receives a caption, synchronized audio and dense point tracks.</p>
+  <div class="facts">
+   <div><strong>~500K</strong>Audio-video clips</div><div><strong>16,384</strong>Tracks per clip</div>
+   <div><strong>124</strong>Frames per clip</div><div><strong>24 fps</strong>Video frame rate</div>
+  </div>
+  <div class="samples">
+   <div class="sampleview">
+    <video id="sample" playsinline preload="metadata" aria-label="Dataset preview"></video>
+    <canvas id="dots" width="704" height="384" aria-hidden="true"></canvas>
+    <button id="showTracks" aria-pressed="true">Hide tracks</button>
+    <div class="transport" id="sampleBar"></div>
+   </div>
+   <div class="sampleinfo">
+    <h3>Explore a dataset sample</h3>
+    <div id="samples" class="choices" role="group" aria-label="Choose a dataset example"></div>
+    <p id="sampleText"></p>
+    <p class="hint">These examples come from the generated portion of the dataset. The overlay shows 64 sampled tracks, colored by point identity.</p>
+   </div>
   </div>
  </section>
+ <section class="wrap section" id="bench">
+  <div class="eyebrow">Evaluation</div>
+  <h2>DragAV-Bench</h2>
+  <p class="lead">The benchmark covers 1,000 clips across 200 categories of sound-producing objects. In each clip, one moving object produces an identifiable sound. These examples show how different a brief impact can be from sustained friction.</p>
+  <div class="tiles" id="benchClips"></div>
+  <p class="hint">Selected DragAV generations from the benchmark. These examples illustrate the tasks and are not an independent evaluation of the released checkpoint.</p>
+  <div class="columns metrics">
+   <div><div class="eyebrow">Video · EPE ↓</div><h3>Did the object follow its path?</h3><p>The model sees 64 object tracks and up to 256 background anchors. We hold back 1,500 other points, track them in the generated clip and measure the distance from their reference positions. A smaller end-point error means closer motion.</p></div>
+   <div><div class="eyebrow">Audio · AMC ↑</div><h3>Did the sound follow the motion?</h3><p>The audio-motion contact score compares abrupt changes in track velocity with changes in the generated audio spectrum. Higher correlation indicates closer timing. This measure uses the motion signal and needs no reference soundtrack.</p></div>
+  </div>
+ </section>
+ <dialog id="screen" aria-labelledby="clipTitle">
+  <div class="dialoghead"><h3 id="clipTitle"></h3><button id="closeScreen" aria-label="Close video">×</button></div>
+  <video id="screenVideo" controls playsinline loop></video>
+  <div class="prompt"><strong>Visual prompt</strong><p id="visual"></p><strong>Sound prompt</strong><p id="soundPrompt"></p></div>
+ </dialog>
  <section class="wrap section" id="citation">
   <div class="citehead"><h2>BibTeX</h2><button id="copyBib"><svg><use href="#copy"/></svg><span>Copy</span></button></div>
   <pre><code id="bib">@misc{li2026dragav,
