@@ -13,7 +13,7 @@ header{border-bottom:1px solid #e7edf6}
 nav,.brand,.links,footer,.caption,.arrows,.controls,.charthead,.citehead,.tag{display:flex;align-items:center}
 nav,footer,.caption,.charthead,.citehead{justify-content:space-between}
 nav{height:64px;font-size:14px;font-weight:500}
-.brand{gap:9px;font-size:21px;letter-spacing:-1px;font-weight:750}
+.brand{font-size:21px;letter-spacing:-1px;font-weight:750}
 .links{gap:32px;color:#36425b}
 #listen{border-radius:24px;background:var(--ink);color:#fff;padding:9px 17px;font-size:13px}
 #listen:hover,#listen.active{background:var(--blue)}
