@@ -15,7 +15,7 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="stylesheet" href="style.css?v=11">
+  <link rel="stylesheet" href="style.css?v=12">
   <script defer src="motion.js?v=2"></script>
   <script defer src="player.js?v=7"></script>
   <script defer src="tracks.js"></script>
@@ -57,6 +57,7 @@
     <h2>Motion-Controllable Joint<br>Audio-Video Generation</h2>
     <div class="resources">
      <button id="watchFilm" aria-controls="film"><svg aria-hidden="true"><use href="#play"/></svg>Method video <span>1:24</span></button>
+     <a href="https://arxiv.org/abs/2612.34078">Paper ↗</a>
      <a href="https://github.com/guangzhaoli/DragAV">GitHub ↗</a>
      <a href="https://huggingface.co/guangzhaoli/DragAV">Model ↗</a>
      <a href="https://huggingface.co/datasets/guangzhaoli/DragAV-500K">Dataset ↗</a>
@@ -390,10 +391,14 @@ bash infer_demo.sh --id snd_basketball</code></pre>
  <section class="wrap section" id="citation">
   <div class="citehead"><h2>BibTeX</h2><button class="copy" data-copy="bib"><svg><use href="#copy"/></svg><span>Copy</span></button></div>
   <pre><code id="bib">@misc{li2026dragav,
-  title  = {{DragAV}: Motion-Controllable Joint Audio-Video Generation},
-  author = {Guangzhao Li and Jiaming Wang and Huayu Zheng and Qingyan Wei and
-            Xiufeng Song and Yunan Ding and Chaoyang Zhang and Xiaohong Liu},
-  year   = {2026}
+  title         = {{DragAV}: Motion-Controllable Joint Audio-Video Generation},
+  author        = {Guangzhao Li and Jiaming Wang and Huayu Zheng and Qingyan Wei and
+                   Xiufeng Song and Yunan Ding and Chaoyang Zhang and Xiaohong Liu},
+  year          = {2026},
+  eprint        = {2612.34078},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CV},
+  url           = {https://arxiv.org/abs/2612.34078}
 }</code></pre>
  </section>
 </main>

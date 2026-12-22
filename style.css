@@ -277,7 +277,7 @@ dialog video{width:100%;display:block;background:black;aspect-ratio:11/6}
  .cover{align-items:start;justify-content:center;text-align:center;min-height:670px;height:calc(100svh - var(--bar));max-height:930px;padding-top:clamp(15px,4svh,42px)}
  h1{font-size:clamp(78px,min(21.5vw,12svh),110px)}
  .intro h2{font-size:clamp(21px,5vw,27px);margin:12px 0 20px}
- .resources{justify-content:center;gap:6px}
+ .resources{flex-wrap:wrap;justify-content:center;gap:6px;max-width:340px;margin-inline:auto}
  .resources a,#watchFilm{padding:10px 11px}
  .deck{bottom:18px}.playback{gap:10px}
  #soundToggle{width:34px;justify-content:center}
